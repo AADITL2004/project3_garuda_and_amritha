@@ -1,0 +1,307 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+  /* The characters: an info button in the top right opens a panel listing everyone in the story */
+  @font-face { font-family: "Yatra One"; src: url(fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  .ring-btn { position: fixed; z-index: 30; width: 56px; height: 56px; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
+    background: #8a1c14 url(ui/ring.webp) center / 100% 100% no-repeat; color: var(--cream);
+    font: 34px/1 "Yatra One", Georgia, serif; display: grid; place-items: center;
+    transition: transform .3s cubic-bezier(.3,1.7,.5,1); -webkit-tap-highlight-color: transparent; }
+  .ring-btn:hover, .ring-btn:focus-visible { transform: scale(1.12); }
+  .ring-btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .info-btn { width: 46px; height: 46px; font-size: 28px; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); right: max(74px, calc(env(safe-area-inset-right, 0px) + 70px)); }
+  .info-btn span { transform: translateY(2px); }
+  .cast-back { position: fixed; inset: 0; z-index: 40; background: rgba(16, 3, 55, .6); display: grid; place-items: center; padding: 16px;
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  .cast-back.open { opacity: 1; visibility: visible; }
+  .cast { position: relative; box-sizing: border-box; width: min(940px, 100%); max-height: min(86vh, 900px); display: flex; flex-direction: column;
+    border: 54px solid transparent; border-image: url(ui/panel.webp) 54 fill / 54px round; padding: 0 4px; color: var(--cream);
+    font-family: "Yatra One", Georgia, serif; transform: translateY(-40px) scale(.92); transition: transform .5s cubic-bezier(.3,1.5,.5,1);
+    filter: drop-shadow(0 18px 40px rgba(0,0,0,.5)); }
+  .cast-back.open .cast { transform: none; }
+  .cast h2 { margin: 6px 56px 10px; text-align: center; font-weight: 400; font-size: clamp(26px, 4vw, 40px); letter-spacing: .03em; }
+  .cast .close { position: absolute; top: 4px; right: 4px; width: 46px; height: 46px; font-size: 30px; }
+  .cast ul { list-style: none; margin: 0; padding: 4px 10px 10px; overflow-y: auto; display: grid; gap: 18px 22px;
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); scrollbar-color: #fff9e7 transparent; }
+  .cast li { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; }
+  .cast li img { width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+  .cast li > div { min-width: 0; }
+  .cast li h3 { margin: 0 0 2px; font-weight: 400; font-size: 21px; }
+  .cast li p { margin: 0; font-size: 15px; line-height: 1.35; opacity: .92; }
+  .cast li.cast-note { display: block; grid-column: 1 / -1; text-align: center; font-size: 18px; padding: 30px 0; opacity: .85; }
+  @media (prefers-reduced-motion: reduce) { .cast, .cast-back, .ring-btn { transition: none; } }
+</style></head><body>
+<title>Garuda and Amrita</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  /* Layout: one 4096×2304 painted stage, scaled to cover the screen and centred. */
+  :root {
+    --night: #100337;
+    --cream: #fff9e7;
+    --glow: rgba(255, 210, 150, 0.55);
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body { background: var(--night); color: var(--cream); overflow: hidden; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--night); }
+  .stage { position: absolute; left: 0; top: 0; width: 4096px; height: 2304px; transform-origin: 0 0; }
+  .stage img { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  /* each puppet is a full-stage layer that the intro drops in or pops up */
+  .puppet { position: absolute; inset: 0; pointer-events: none; }
+  .snake-zone { position: absolute; left: 2500px; top: 1250px; width: 1596px; height: 1054px; -webkit-tap-highlight-color: transparent; }
+  .play {
+    position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%;
+    pointer-events: auto; -webkit-tap-highlight-color: transparent;
+    transition: transform .35s cubic-bezier(.3, 1.7, .5, 1), filter .35s ease;
+  }
+  .play img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .play:hover, .play:focus-visible { transform: scale(1.18); filter: drop-shadow(0 0 40px var(--glow)); }
+  .play:active { transform: scale(1.06); }
+  .play:focus-visible { outline: 12px solid var(--cream); outline-offset: 20px; }
+  .veil { position: fixed; inset: 0; background: var(--night); opacity: 0; pointer-events: none; }
+</style>
+
+<main class="viewport">
+  <h1 class="visually-hidden">Garuda and Amrita</h1>
+  <p class="visually-hidden" id="homeDesc">The title page, painted in Madhubani style: a dark blue night with a large white patterned moon whose face opens and closes its eyes, twinkling stars, a tree and rolling patterned hills, a green serpent coiled in the corner, and the title Garuda and Amrita above a round play button.</p>
+  <div class="stage" id="stage"></div>
+</main>
+<div class="veil" id="veil"></div>
+
+
+<button class="ring-btn info-btn" id="info" type="button" aria-label="The characters" aria-haspopup="dialog" aria-controls="cast"><span>i</span></button>
+<script src="story-data.js"></script>
+<div class="cast-back" id="castBack">
+  <section class="cast" id="cast" role="dialog" aria-modal="true" aria-labelledby="castTitle">
+    <h2 id="castTitle">The Characters</h2>
+    <button class="ring-btn close" id="castClose" type="button" aria-label="Close"><span>&times;</span></button>
+    <ul id="castList" aria-busy="true">
+      <li class="cast-note">Gathering the characters…</li>
+    </ul>
+  </section>
+</div>
+<script>
+(function () {
+  const back = document.getElementById('castBack'), info = document.getElementById('info'), close = document.getElementById('castClose');
+  let open = false;
+  function set(v) {
+    open = v; back.classList.toggle('open', v); info.setAttribute('aria-expanded', v);
+    if (v) close.focus(); else info.focus();
+  }
+  info.addEventListener('click', () => set(true));
+
+  // the characters come from data/story.json (the Characters sheet of story.xlsx), fetched as the page loads
+  const list = document.getElementById('castList');
+  (async () => {
+    try {
+      const { characters } = await loadStory();
+      list.replaceChildren(...characters.map(c => {
+        const li = document.createElement('li');
+        const img = Object.assign(document.createElement('img'), { src: new URL(c.image, new URL('../', STORY_URL)).href, alt: c.alt, loading: 'lazy' });
+        const words = document.createElement('div');
+        const name = Object.assign(document.createElement('h3'), { textContent: c.name });
+        if (c.name.length > 12) name.style.fontSize = '18px';    // long names (Uchchaishravas) fit their column
+        words.append(name, Object.assign(document.createElement('p'), { textContent: c.about }));
+        li.append(img, words);
+        return li;
+      }));
+    } catch (err) {
+      console.error(err);
+      list.replaceChildren(Object.assign(document.createElement('li'), {
+        className: 'cast-note', textContent: 'The characters couldn’t load. Refresh the page to try again.' }));
+      list.firstChild.setAttribute('role', 'alert');
+    } finally {
+      list.removeAttribute('aria-busy');
+    }
+  })();
+  close.addEventListener('click', () => set(false));
+  back.addEventListener('click', e => { if (e.target === back) set(false); });
+  // while the panel is open, keys belong to it (so number keys don't jump to a screen)
+  addEventListener('keydown', e => { if (!open) return; e.stopImmediatePropagation(); if (e.key === 'Escape') set(false); }, true);
+})();
+</script>
+<script src="vendor/gsap.min.js"></script>
+<script>
+/* Shortcut for reviewing: open the home page with #9 (or #screen9) on the link, or press a number key here,
+   to jump straight to that screen. 1 is the prologue, 0 is screen 10. */
+(function () {
+  const PAGES = { 1: 'prologue.html', 2: 'screen2.html', 3: 'screen3.html', 4: 'screen4.html', 5: 'screen5.html', 6: 'screen6.html', 7: 'screen7.html', 8: 'screen8.html', 9: 'screen9.html', 0: 'screen10.html', 11: 'screen11.html', 12: 'screen12.html', 13: 'screen13.html', 14: 'screen14.html' };
+  const m = location.hash.match(/^#(?:screen|p=screen)?(\d+)(?:\.html)?$/);
+  if (m && PAGES[m[1]]) location.replace(PAGES[m[1]]);
+  addEventListener('keydown', e => { if (PAGES[e.key] && !e.metaKey && !e.ctrlKey) location.href = PAGES[e.key]; });
+})();
+const LINK = 'prologue.html';
+const META = {"moon-disc": {"x": 1861, "y": 0, "w": 2235, "h": 2098}, "moon-pattern": {"x": 1864, "y": 0, "w": 2168, "h": 2093}, "face-open": {"x": 2670, "y": 748, "w": 577, "h": 516}, "face-closed": {"x": 2670, "y": 748, "w": 577, "h": 516}, "cloud": {"x": 0, "y": 0, "w": 1353, "h": 1574}, "hill-back": {"x": 0, "y": 879, "w": 4096, "h": 1425}, "hill-mid": {"x": 0, "y": 1008, "w": 4096, "h": 1296}, "ground": {"x": 0, "y": 1326, "w": 4096, "h": 978}, "flowers": {"x": 156, "y": 1256, "w": 2904, "h": 715}, "snake": {"x": 2915, "y": 1331, "w": 1181, "h": 973}, "grass": {"x": 10, "y": 1656, "w": 4068, "h": 648}, "star1": {"x": 3803, "y": 26, "w": 151, "h": 134}, "star2": {"x": 2038, "y": 115, "w": 127, "h": 134}, "star3": {"x": 1477, "y": 169, "w": 109, "h": 117}, "star4": {"x": 3950, "y": 419, "w": 126, "h": 131}, "star5": {"x": 1177, "y": 530, "w": 113, "h": 116}, "star6": {"x": 1631, "y": 633, "w": 138, "h": 146}, "star7": {"x": 729, "y": 815, "w": 119, "h": 126}, "star8": {"x": 1182, "y": 972, "w": 117, "h": 121}, "star9": {"x": 1524, "y": 1254, "w": 117, "h": 131}, "title": {"x": 1163, "y": 539, "w": 1683, "h": 874}, "play": {"x": 1789, "y": 1511, "w": 339, "h": 358}};
+const STARS = ["star1", "star2", "star3", "star4", "star5", "star6", "star7", "star8", "star9"];
+const SNAKE_SHIFT = -260; // keeps the snake's head and tongue inside the visible area
+const stage = document.getElementById('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const images = [];
+
+function img(name, parent, dx = 0) {
+  const m = META[name], el = document.createElement('img');
+  el.src = `art/${name}.webp`; el.alt = ''; el.decoding = 'async';
+  Object.assign(el.style, { left: (m.x + dx) + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px' });
+  parent.appendChild(el); images.push(el); return el;
+}
+// A puppet hangs from its top (sky things) or stands on its base (ground things)
+function puppet(names, from) {
+  const w = document.createElement('div'); w.className = 'puppet'; w.setAttribute('aria-hidden', 'true');
+  stage.appendChild(w);
+  const box = names.map(n => META[n]).reduce((a, m) => ({
+    x0: Math.min(a.x0, m.x), y0: Math.min(a.y0, m.y), x1: Math.max(a.x1, m.x + m.w), y1: Math.max(a.y1, m.y + m.h)
+  }), { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 });
+  w.style.transformOrigin = `${(box.x0 + box.x1) / 2}px ${from === 'top' ? box.y0 : box.y1}px`;
+  w.dataset.from = from;
+  return w;
+}
+
+/* ---- Fit: the whole canvas covers the screen, centred ---- */
+function fit() {
+  const vw = innerWidth, vh = innerHeight, s = Math.max(vw / 4096, vh / 2304) * 1.015; // slight overscan hides edges as layers sway
+  stage.style.transform = `translate(${(vw - 4096 * s) / 2}px, ${(vh - 2304 * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---- Build, back to front ---- */
+const starPuppets = STARS.map(n => puppet([n], 'top'));
+const stars = STARS.map((n, i) => img(n, starPuppets[i]));
+const moonP = puppet(['moon-disc'], 'top');
+img('moon-disc', moonP); img('moon-pattern', moonP);
+const faceOpen = img('face-open', moonP);
+const faceClosed = img('face-closed', moonP); faceClosed.style.opacity = 0;
+const cloudP = puppet(['cloud'], 'top');      const cloud = img('cloud', cloudP);
+const hillBackP = puppet(['hill-back'], 'bottom'); const hillBack = img('hill-back', hillBackP);
+const flowersP = puppet(['flowers'], 'bottom');    const flowers = img('flowers', flowersP);
+const hillMidP = puppet(['hill-mid'], 'bottom');   const hillMid = img('hill-mid', hillMidP);
+const snakeP = puppet(['snake'], 'none');          const snake = img('snake', snakeP, SNAKE_SHIFT);
+const grassP = puppet(['grass'], 'bottom');        const grass = img('grass', grassP);
+const groundP = puppet(['ground'], 'bottom');      const ground = img('ground', groundP);
+const zone = document.createElement('div'); zone.className = 'snake-zone'; zone.setAttribute('aria-hidden', 'true'); stage.appendChild(zone);
+const titleP = puppet(['title'], 'top');           const title = img('title', titleP);
+
+const playP = puppet(['play'], 'bottom'); playP.removeAttribute('aria-hidden');
+const play = document.createElement('button');
+play.className = 'play'; play.type = 'button'; play.setAttribute('aria-label', 'Start the story');
+const pm = META.play;
+Object.assign(play.style, { left: pm.x + 'px', top: pm.y + 'px', width: pm.w + 'px', height: pm.h + 'px' });
+playP.appendChild(play); img('play', play); Object.assign(play.lastChild.style, { left: 0, top: 0 });
+
+const sine = 'sine.inOut';
+const loop = (el, from, to, dur, extra = {}) =>
+  gsap.fromTo(el, from, { ...to, duration: dur, ease: sine, yoyo: true, repeat: -1, ...extra });
+
+/* ---- Puppet-theatre entrance: sky drops in on strings, the land springs up from below ---- */
+let ready = false;
+const sky = [moonP, cloudP, ...starPuppets], land = [hillBackP, flowersP, hillMidP, grassP, groundP];
+if (!reduce) {
+  gsap.set(sky, { y: -2500 });
+  gsap.set(land, { y: 1700 });
+  gsap.set(titleP, { y: -2500 });
+  gsap.set(playP, { scale: 0 });
+}
+function intro() {
+  if (reduce) { ready = true; return; }
+  const tl = gsap.timeline({ onComplete: () => { ready = true; } });
+  const drop = (w, at, swing) => {
+    tl.to(w, { y: 0, duration: 1.7, ease: 'elastic.out(0.6, 0.55)' }, at)
+      .fromTo(w, { rotation: swing }, { rotation: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, at);
+  };
+  const spring = (w, at, tilt) => {
+    tl.to(w, { y: 0, duration: 1.5, ease: 'elastic.out(0.55, 0.6)' }, at)
+      .fromTo(w, { rotation: tilt }, { rotation: 0, duration: 1.6, ease: 'elastic.out(0.6, 0.5)' }, at);
+  };
+  drop(moonP, 0.15, 3);
+  drop(cloudP, 0.3, -3.5);
+  starPuppets.forEach((w, i) => drop(w, 0.35 + i * 0.07, (i % 2 ? 1 : -1) * 6));
+  land.forEach((w, i) => spring(w, 0.9 + i * 0.16, (i % 2 ? -1 : 1) * 1.2));
+  drop(titleP, 1.85, 4);
+  tl.to(playP, { scale: 1, duration: 1.1, ease: 'elastic.out(0.7, 0.55)' }, 2.6);
+}
+// start once the art has loaded, so nothing pops in half-drawn
+Promise.race([
+  Promise.all(images.map(i => i.decode().catch(() => {}))),
+  new Promise(r => setTimeout(r, 4000))
+]).then(() => requestAnimationFrame(intro));
+
+/* ---- Moon: slow, restful blink (eyes open a while, closed a while) ---- */
+const fade = reduce ? 0.01 : 0.4;
+function eyes(closed) {
+  gsap.to(faceClosed, { opacity: closed ? 1 : 0, duration: fade, ease: sine });
+  gsap.to(faceOpen, { opacity: closed ? 0 : 1, duration: fade, ease: sine });
+}
+function blinkCycle() {
+  const openFor = 3500 + Math.random() * 2500;   // 3.5–6 s awake
+  const closedFor = 1400 + Math.random() * 1000; // 1.4–2.4 s resting
+  setTimeout(() => {
+    eyes(true);
+    setTimeout(() => { eyes(false); blinkCycle(); }, closedFor);
+  }, openFor);
+}
+blinkCycle();
+
+if (!reduce) {
+  /* Stars: three groups twinkle at different speeds */
+  stars.forEach((el, i) => {
+    const dur = [1.5, 2.2, 3][i % 3];
+    loop(el, { scale: 0.82, opacity: 0.65 }, { scale: 1.25, opacity: 1 }, dur,
+      { delay: (i % 3) * 0.6 + Math.random() * 0.8, transformOrigin: '50% 50%' });
+  });
+
+  /* Cloud: slow drift */
+  loop(cloud, { x: -24 }, { x: 24 }, 10);
+  loop(cloud, { y: -6 }, { y: 6 }, 7);
+
+  /* Hills and ground: side to side with a little rise and fall */
+  [[hillBack, 14, 9, 6, 7], [hillMid, -18, 8, 8, 6.5], [ground, 10, 10, 5, 8]].forEach(([el, dx, dxDur, dy, dyDur], i) => {
+    loop(el, { x: -dx }, { x: dx }, dxDur);
+    // the ground only dips down, so its bottom edge never lifts off the screen
+    loop(el, { y: el === ground ? 0 : -dy }, { y: el === ground ? 2 * dy : dy }, dyDur, { delay: i * 0.8 });
+  });
+
+  /* Grass sways left to right, flowers right to left, both rooted at the bottom */
+  loop(grass, { x: -14, skewX: 1.2 }, { x: 14, skewX: -1.2 }, 3, { transformOrigin: '50% 100%' });
+  loop(flowers, { x: 14, skewX: -1 }, { x: -14, skewX: 1 }, 3.4, { transformOrigin: '50% 100%' });
+
+  /* Title card: hangs from its strings with a gentle sway */
+  loop(title, { rotation: -0.7 }, { rotation: 0.7 }, 3.2, { transformOrigin: '50% 0%' });
+}
+
+/* ---- Snake: hidden in the grass, rises when the cursor comes near, then sways ---- */
+gsap.set(snake, { y: 1000, transformOrigin: '30% 100%' });
+let up = false, sway, hideTimer;
+function rise() {
+  clearTimeout(hideTimer);
+  if (up || !ready) return; up = true;
+  gsap.killTweensOf(snake);
+  gsap.to(snake, { y: 0, rotation: 0, duration: reduce ? 0.01 : 0.9, ease: 'back.out(1.3)', onComplete: () => {
+    if (!reduce && up) sway = gsap.fromTo(snake, { rotation: -2.5 }, { rotation: 2.5, duration: 1.6, ease: sine, yoyo: true, repeat: -1 });
+  }});
+}
+function sink(delay = 700) {
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => {
+    up = false; if (sway) sway.kill();
+    gsap.to(snake, { y: 1000, rotation: 0, duration: reduce ? 0.01 : 0.8, ease: 'power2.in' });
+  }, delay);
+}
+zone.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') rise(); });
+zone.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') sink(); });
+zone.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') up ? sink(0) : rise(); });
+
+/* ---- Play: fade out, then go ---- */
+play.addEventListener('click', () => {
+  play.disabled = true;
+  const go = () => { location.href = LINK; };
+  if (reduce) return go();
+  gsap.timeline({ onComplete: go }).timeScale(1.4)
+    .to(playP, { scale: 1.3, duration: 0.35, ease: 'back.in(2)' })
+    .to('#veil', { opacity: 1, duration: 0.6, ease: 'power1.in' }, 0.1);
+});
+addEventListener('pageshow', () => { play.disabled = false; gsap.set('#veil', { opacity: 0 }); if (ready) gsap.set(playP, { scale: 1 }); });
+</script>
+
+</body></html>

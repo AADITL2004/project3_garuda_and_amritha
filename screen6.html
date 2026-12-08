@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · The Black Tail</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --sky: #c4ad5c;
+    --cream: #fff7e6;
+    --red: #9b2a2a;
+    --font-display: "Yatra One", "Georgia", serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sky); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--sky); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Story card: the red panel and zigzag border from the title card */
+  .card {
+    position: fixed; z-index: 5; box-sizing: border-box;
+    width: min(500px, calc(100vw - 32px));
+    border: 30px solid transparent;
+    border-image: url(pro/card.webp) 175 fill / 30px round;
+    padding: 6px 10px 8px;
+    color: var(--cream); font-size: clamp(18px, 2.1vw, 28px); line-height: 1.35;
+    text-align: center; text-wrap: balance;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+  }
+  .card p { margin: 0; }
+
+  .controls {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--cream); box-sizing: border-box;
+    background: var(--red); color: var(--cream); cursor: pointer; display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+  }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 46px; height: 46px; }
+  .veil { position: fixed; inset: 0; z-index: 9; background: #100e56; opacity: 0; pointer-events: none; }
+  .hint {
+    position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none;
+    background: var(--red); color: var(--cream); border: 3px solid var(--cream); border-radius: 999px;
+    padding: 6px 16px 8px; font-size: clamp(16px, 1.6vw, 22px); white-space: nowrap; opacity: 0;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.3));
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Hand-drawn story card and buttons: the card keeps its drawn shape; the text shrinks to fit inside it */
+  .card { aspect-ratio: 5 / 2; height: auto; border: 0; border-image: none; padding: calc(min(500px, 100vw - 32px) * .07) calc(min(500px, 100vw - 32px) * .08);
+    background: url(ui/card.webp) center / 100% 100% no-repeat; display: grid; place-items: center; font-size: 26px; }
+  .card { overflow: hidden; min-height: 0; }
+  .card p { width: 100%; }
+  .btn { border: 0; background: var(--red) url(ui/next.webp) center / 100% 100% no-repeat; }
+  .btn svg { display: none; }
+  #prev { background-image: url(ui/prev.webp); }
+  .btn.home { background-image: url(ui/home.webp); }
+</style>
+</head>
+<body>
+<main class="viewport">
+  <h1 class="visually-hidden">The Bet</h1>
+  <canvas class="scene" id="scene" role="img" aria-label="Scene"></canvas>
+</main>
+
+<div class="card" id="card" aria-live="polite"><p id="text"></p></div>
+<script>
+// shrink the story text until it fits inside the drawn card
+(function () {
+  const card = document.getElementById('card'), text = document.getElementById('text');
+  if (!card || !text) return;
+  function fit() {
+    const cs = getComputedStyle(card);
+    const room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.min(28, Math.max(16, innerWidth * .021));
+    text.style.fontSize = size + 'px';
+    while (size > 11 && text.scrollHeight > room) { size -= 1; text.style.fontSize = size + 'px'; }
+  }
+  new MutationObserver(fit).observe(text, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
+</script>
+
+<a class="btn home" href="home.html" aria-label="Back to the home page">
+  <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg>
+</a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <span class="count" id="count" aria-hidden="true">1 / 3</span>
+  <button class="btn" id="next" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+<div class="veil" id="veil"></div>
+<div id="dawn" style="position:fixed;inset:0;z-index:8;background:#f8e25a;opacity:0;pointer-events:none"></div>
+<script>
+// arriving from screen 5's sunrise: start in its flash of light and let the morning scene appear out of it
+(function () {
+  let from5 = false;
+  try { from5 = sessionStorage.getItem('garuda-from5') === '1'; sessionStorage.removeItem('garuda-from5'); } catch (e) {}
+  if (!from5) return;
+  const d = document.getElementById('dawn'); d.style.opacity = 1;
+  addEventListener('load', () => setTimeout(() => { d.style.transition = 'opacity 1.6s ease-out'; d.style.opacity = 0; }, 250));
+})();
+</script>
+
+<script src="story-data.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script>
+const META = {"sun": {"x": 1495, "y": 387, "w": 1070, "h": 1069}, "cloudL": {"x": -220, "y": -220, "w": 2658, "h": 908}, "cloudR": {"x": 1726, "y": -220, "w": 2590, "h": 888}, "groundB": {"x": 0, "y": 1320, "w": 4096, "h": 984}, "shine": {"x": 2021, "y": 360, "w": 1146, "h": 1138}, "horse": {"x": 2384, "y": 576, "w": 1598, "h": 1336}, "kadru": {"x": 811, "y": 747, "w": 965, "h": 1332}, "vinata": {"x": 71, "y": 1150, "w": 822, "h": 920}, "groundF": {"x": 0, "y": 1751, "w": 4096, "h": 553}, "sn1": {"x": 3855, "y": 1358, "w": 88, "h": 255, "hx": 58.39430894308953, "hy": 234.40243902439033, "tx": 28.0, "ty": 4.0}, "sn2": {"x": 3843, "y": 1526, "w": 122, "h": 263, "hx": 100.62033898305071, "hy": 242.69152542372876, "tx": 9.0, "ty": 4.0}, "sn3": {"x": 3769, "y": 1479, "w": 109, "h": 304, "hx": 77.68406593406598, "hy": 280.8763736263736, "tx": 24.0, "ty": 4.0}, "sn4": {"x": 3724, "y": 1359, "w": 170, "h": 281, "hx": 15.599476439790578, "hy": 257.7827225130891, "tx": 156.0, "ty": 4.0}, "sn5": {"x": 3818, "y": 1502, "w": 121, "h": 331, "hx": 86.18095238095248, "hy": 305.05714285714294, "tx": 27.0, "ty": 4.0}, "sn6": {"x": 3697, "y": 1610, "w": 161, "h": 216, "hx": 140.2673796791446, "hy": 195.12834224598942, "tx": 8.0, "ty": 4.0}, "sn7": {"x": 3785, "y": 1634, "w": 166, "h": 222, "hx": 148.55714285714294, "hy": 204.3499999999999, "tx": 7.0, "ty": 4.0}, "sn8": {"x": 3883, "y": 1277, "w": 81, "h": 217, "hx": 56.64772727272748, "hy": 200.86363636363626, "tx": 11.0, "ty": 4.0}, "sn9": {"x": 3834, "y": 1642, "w": 173, "h": 203, "hx": 158.74803149606305, "hy": 186.14960629921256, "tx": 6.0, "ty": 4.0}, "sn10": {"x": 3579, "y": 1282, "w": 247, "h": 98, "hx": 229.7377049180327, "hy": 85.71311475409834, "tx": 4.0, "ty": 11.0}, "sn11": {"x": 3813, "y": 1650, "w": 215, "h": 145, "hx": 200.6612903225805, "hy": 131.07258064516122, "tx": 4.0, "ty": 5.0}, "sn12": {"x": 3764, "y": 1556, "w": 114, "h": 257, "hx": 77.74757281553411, "hy": 234.24757281553389, "tx": 19.0, "ty": 4.0}, "sn13": {"x": 3857, "y": 1237, "w": 73, "h": 250, "hx": 26.340540540540587, "hy": 228.5837837837837, "tx": 30.0, "ty": 4.0}, "sn14": {"x": 3625, "y": 1266, "w": 243, "h": 82, "hx": 222.74011299435006, "hy": 69.45762711864404, "tx": 4.0, "ty": 17.0}, "sn15": {"x": 3675, "y": 1360, "w": 143, "h": 250, "hx": 16.13559322033916, "hy": 229.2966101694915, "tx": 136.0, "ty": 4.0}, "sn16": {"x": 3693, "y": 1448, "w": 139, "h": 236, "hx": 16.463768115942003, "hy": 216.54589371980683, "tx": 132.0, "ty": 4.0}, "sn17": {"x": 3816, "y": 1361, "w": 92, "h": 197, "hx": 81.80555555555566, "hy": 184.96296296296305, "tx": 7.0, "ty": 3.0}, "sn18": {"x": 3751, "y": 1571, "w": 85, "h": 270, "hx": 69.96256684491982, "hy": 254.7754010695187, "tx": 11.0, "ty": 4.0}, "sn19": {"x": 3838, "y": 1215, "w": 52, "h": 191, "hx": 34.83544303797453, "hy": 178.67088607594928, "tx": 31.0, "ty": 4.0}, "sn20": {"x": 3623, "y": 1188, "w": 241, "h": 83, "hx": 222.96721311475403, "hy": 24.41530054644818, "tx": 3.0, "ty": 61.0}, "sn21": {"x": 3611, "y": 1363, "w": 224, "h": 60, "hx": 206.82000000000016, "hy": 29.50666666666666, "tx": 4.0, "ty": 15.0}, "sn22": {"x": 3807, "y": 1306, "w": 112, "h": 185, "hx": 97.42276422764235, "hy": 169.84552845528447, "tx": 12.0, "ty": 4.0}, "sn23": {"x": 3609, "y": 1241, "w": 344, "h": 96, "hx": 318.4602272727275, "hy": 54.764204545454504, "tx": 5.0, "ty": 19.0}, "sn24": {"x": 3811, "y": 1419, "w": 56, "h": 198, "hx": 40.29032258064535, "hy": 185.7849462365591, "tx": 25.0, "ty": 4.0}, "sn25": {"x": 3785, "y": 1441, "w": 108, "h": 316, "hx": 92.54612546125463, "hy": 297.9446494464944, "tx": 10.0, "ty": 3.0}, "sn26": {"x": 3592, "y": 1319, "w": 251, "h": 86, "hx": 236.13375796178343, "hy": 54.076433121019136, "tx": 4.0, "ty": 18.0}, "sn27": {"x": 3652, "y": 1195, "w": 324, "h": 113, "hx": 304.83520599250915, "hy": 75.79400749063666, "tx": 3.0, "ty": 23.0}, "sn28": {"x": 3817, "y": 1450, "w": 98, "h": 231, "hx": 63.188679245282856, "hy": 210.81761006289298, "tx": 18.0, "ty": 4.0}, "rays": {"x": 967, "y": -141, "w": 2126, "h": 2126}, "_sun": {"x": 2030.0, "y": 921.5}};
+const W = 4096, H = 2304;
+const PREV_PAGE = 'screen5.html', NEXT_PAGE = 'screen7.html';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+const SKY = '#c4ad5c';
+const SUN = { x: META._sun.x, y: META._sun.y };
+
+/* Each line: camera centre (x, y) and zoom (1 = full height), plus a patch for the card.
+   card.y is where the card's top sits; with b: true it is where the card's bottom sits */
+// each line's words and scene description arrive from data/story.json (see story-data.js)
+const LINES = [
+  { cam: { x: 2048, y: 1152, z: 1 }, card: { x: 2150, y: 2250, b: true } },
+  { cam: { x: 3450, y: 1450, z: 2.2 }, card: { x: 3150, y: 940 } },
+  { cam: { x: 1000, y: 1400, z: 1.8 }, card: { x: 600, y: 800 } },
+];
+const WIDE = { x: 2048, y: 1152, z: 1 };
+
+/* ---- Scene ---- */
+const images = [];
+function sprite(name, origin = [0.5, 0.5], group = null) {
+  const m = META[name], im = new Image();
+  im.src = `s6/${name}.webp`; im.decoding = 'async'; images.push(im);
+  return { name, im, m, group, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, dk: 0, dsx: 1, dsy: 1, opacity: 1, ox: m.w * origin[0], oy: m.h * origin[1] };
+}
+function puppet(name, from) {
+  const m = META[name];
+  return { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: m.x + m.w / 2, py: from === 'top' ? m.y : m.y + m.h };
+}
+const SNAKES = Object.keys(META).filter(k => /^sn\d+$/.test(k));
+const P = {
+  sky: { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: SUN.x, py: 0 },
+  sun: { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: SUN.x, py: SUN.y },
+  groundB: puppet('groundB', 'bottom'), groundF: puppet('groundF', 'bottom'),
+  horse: puppet('horse', 'top'), kadru: puppet('kadru', 'top'), vinata: puppet('vinata', 'top'),
+};
+const spin = { rays: 0 };
+const rays = Object.assign(sprite('rays', [.5, .5], P.sun), { ray: true });
+const sun = sprite('sun', [.5, .5], P.sun);
+const cloudL = sprite('cloudL', [.5, .5], P.sky), cloudR = sprite('cloudR', [.5, .5], P.sky);
+const groundB = sprite('groundB', [.5, 1], P.groundB), groundF = sprite('groundF', [.5, 1], P.groundF);
+// the horse's glow and the snakes on its tail ride with the horse, so they move as one
+const shineL = sprite('shine', [.5, .5], P.horse);
+const horse = sprite('horse', [.5, 1], P.horse);
+// each snake turns about its own tail end, the end held in the coil
+const snakes = SNAKES.map(n => { const m = META[n]; return sprite(n, [m.tx / m.w, m.ty / m.h], P.horse); });
+const kadru = sprite('kadru', [.5, 1], P.kadru);
+const vinata = sprite('vinata', [.5, 1], P.vinata);
+const ORDER = [rays, sun, groundB, shineL, horse, ...snakes, vinata, kadru, groundF, cloudL, cloudR];
+
+const cam = { ...WIDE };
+let view = { s: 1, tx: 0, ty: 0 }, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+}
+function viewFor(c) {
+  const vw = innerWidth, vh = innerHeight, s = Math.max(vh / H, vw / W) * c.z;
+  let tx = vw / 2 - c.x * s, ty = vh / 2 - c.y * s;
+  tx = Math.min(0, Math.max(vw - W * s, tx)); ty = Math.min(0, Math.max(vh - H * s, ty));
+  return { s, tx, ty };
+}
+function camera() { view = viewFor(cam); }
+const fade = { opacity: 0 };
+const D2R = Math.PI / 180;
+function draw() {
+  camera();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = view.s * dpr;
+  for (const p of ORDER) {
+    if (!p.im.complete || !p.im.naturalWidth || p.opacity <= 0.001) continue;
+    const m = p.m, g = p.group;
+    ctx.setTransform(k, 0, 0, k, view.tx * dpr, view.ty * dpr);
+    if (g) {
+      ctx.translate(g.px + g.x, g.py + g.y + g.bob);
+      const r = g.rot + g.sway; if (r) ctx.rotate(r * D2R);
+      if (g.scale !== 1) ctx.scale(g.scale, g.scale);
+      ctx.translate(-g.px, -g.py);
+    }
+    ctx.globalAlpha = fade.opacity * p.opacity;
+    ctx.translate(m.x + p.ox + p.x, m.y + p.oy + p.y);
+    const rot = p.rotation + (p.ray ? spin.rays : 0) + (p.dk || 0);
+    if (rot) ctx.rotate(rot * D2R);
+    const sx = p.scaleX * (p.dsx ?? 1), sy = p.scaleY * (p.dsy ?? 1);
+    if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+    ctx.drawImage(p.im, -p.ox, -p.oy, m.w, m.h);
+  }
+}
+resize(); addEventListener('resize', () => { resize(); if (index >= 0) placeCard(LINES[index]); });
+gsap.ticker.add(draw);
+
+/* ---- Story card ---- */
+const card = document.getElementById('card'), text = document.getElementById('text');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), count = document.getElementById('count');
+function placeCard(line) {
+  card.style.left = card.style.right = card.style.top = card.style.width = '';
+  if (innerWidth < 700) { card.style.left = '16px'; card.style.right = '16px'; card.style.width = 'auto'; card.style.top = '84px'; return; }
+  const v = viewFor(line.cam), cw = card.offsetWidth, ch = card.offsetHeight;
+  const left = Math.min(innerWidth - cw - 16, Math.max(16, line.card.x * v.s + v.tx - cw / 2));
+  const y = line.card.y * v.s + v.ty - (line.card.b ? ch : 0);
+  const top = Math.min(innerHeight - ch - 96, Math.max(76, y));
+  card.style.left = left + 'px'; card.style.top = top + 'px';
+}
+function go(url) {
+  if (!url) return;
+  if (reduce) { location.href = url; return; }
+  gsap.to('#veil', { opacity: 1, duration: .35, ease: 'power1.in', onComplete: () => { location.href = url; } });
+}
+let index = -1, busy = false;
+function show(i, first = false) {
+  if (busy) return;
+  if (i < 0) return go(PREV_PAGE);
+  if (i >= LINES.length) return go(NEXT_PAGE);
+  busy = true;
+  const line = LINES[i], dir = i > index ? 1 : -1; index = i;
+  prevBtn.disabled = i === 0 && !PREV_PAGE; nextBtn.disabled = i === LINES.length - 1 && !NEXT_PAGE;
+  count.textContent = `${i + 1} / ${LINES.length}`;
+  const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+  if (!first && !reduce) tl.to(card, { y: -innerHeight, rotation: -4 * dir, duration: .3, ease: 'power2.in' });
+  tl.add(() => { text.textContent = line.text; placeCard(line); });
+  tl.to(cam, { ...line.cam, duration: reduce ? 0.01 : 1.4, ease: 'power2.inOut' }, '<');
+  if (reduce) tl.set(card, { y: 0, rotation: 0 });
+  else tl.fromTo(card, { y: -innerHeight, rotation: 5 },
+    { y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(0.6, 0.55)', transformOrigin: '50% 0%' }, '-=0.6');
+  walk(i === 0 && first);
+  frenzy(i === 1);
+  lost(i === 2);
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (index < 0) return;
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+addEventListener('pageshow', () => gsap.set('#veil', { opacity: 0 }));
+gsap.set(card, { y: -innerHeight });
+
+/* ---- Moments on each line ---- */
+const sine = 'sine.inOut';
+const rand = (a, b) => a + Math.random() * (b - a);
+// line 1: the sisters walk in from the left to see the horse
+const ENTER_FROM = -2000;
+function walk(on) {
+  gsap.killTweensOf([P.kadru, P.vinata], 'x,bob');
+  if (!on || reduce) { gsap.to([P.kadru, P.vinata], { x: 0, bob: 0, duration: reduce ? 0 : .6 }); return; }
+  gsap.fromTo(P.kadru, { x: ENTER_FROM }, { x: 0, duration: 4.6, ease: 'power1.out', delay: .2 });
+  gsap.fromTo(P.vinata, { x: ENTER_FROM - 500 }, { x: 0, duration: 5.2, ease: 'power1.out', delay: .4 });
+  [P.kadru, P.vinata].forEach((p, j) => gsap.fromTo(p, { bob: 0 }, { bob: -26, duration: .32, ease: 'sine.out', yoyo: true, repeat: 13 + j * 2, delay: .2 + j * .15 }));
+}
+// line 2: a stir runs through the coil, every son lunging and writhing at once, and Kadru leans in proudly
+function frenzy(on) {
+  if (!on || reduce) return;
+  snakes.forEach((p, j) => gsap.delayedCall(.9 + j * .05, () => dart(p, 1.25)));
+  gsap.timeline({ delay: 1.2 }).to(P.kadru, { rot: -3, duration: .5, ease: 'sine.out' }).to(P.kadru, { rot: 0, duration: 1.4, ease: 'elastic.out(1, .4)' });
+}
+// line 3: Vinata bows low and stays bowed; Kadru draws herself up
+function lost(on) {
+  const d = reduce ? 0 : 1;
+  gsap.to(P.vinata, { rot: on ? 6 : 0, y: on ? 40 : 0, duration: 2.2 * d, ease: 'power2.inOut', delay: on ? 1.2 * d : 0, overwrite: 'auto' });
+  gsap.to(P.kadru, { scale: on ? 1.04 : 1, rot: on ? -1.5 : 0, duration: 1.6 * d, ease: 'back.out(2)', delay: on ? 1.6 * d : 0, overwrite: 'auto' });
+}
+
+/* ---- Puppet-theatre entrance: sun, clouds, horse and sisters drop on strings, the ground springs up ---- */
+function intro() {
+  gsap.to(fade, { opacity: 1, duration: reduce ? 0 : .5 });
+  if (reduce) { show(0, true); return; }
+  [P.groundB, P.groundF].forEach(g => { g.y = 1500; });
+  [P.sky, P.sun, P.horse].forEach(g => { g.y = -2600; });
+  ambient();
+  const tl = gsap.timeline({ onComplete: () => show(0, true) }); tl.timeScale(1.5); // a quicker entrance
+  const spring = (g, at, tilt) => {
+    tl.to(g, { y: 0, duration: 1.5, ease: 'elastic.out(0.55, 0.6)' }, at)
+      .fromTo(g, { rot: tilt }, { rot: 0, duration: 1.6, ease: 'elastic.out(0.6, 0.5)' }, at);
+  };
+  const drop = (g, at, swing) => {
+    tl.to(g, { y: 0, duration: 1.7, ease: 'elastic.out(0.6, 0.55)' }, at)
+      .fromTo(g, { rot: swing }, { rot: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, at);
+  };
+  drop(P.sun, 0, 2); drop(P.sky, .15, 1);
+  spring(P.groundB, 0.5, .8); spring(P.groundF, 0.7, -.8);
+  // the horse lands with a downward overshoot only, so its undrawn hooves never show
+  tl.to(P.horse, { y: 0, duration: 1.5, ease: 'back.out(1.5)' }, 1.1).fromTo(P.horse, { rot: -3 }, { rot: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, 1.1);
+  // the sons are already on the tail and ride down with the horse, writhing from the start
+  // the sisters start off to the left and walk in on the first line
+  P.kadru.x = ENTER_FROM; P.vinata.x = ENTER_FROM - 500;
+  tl.to({}, { duration: 0.3 });
+}
+// the drawings decode while the story's words are fetched; the scene starts once both are ready
+(async () => {
+  try {
+    const drawings = Promise.race([
+      Promise.all(images.map(i => i.decode().catch(() => {}))),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    const [page] = await Promise.all([storyPage('screen6'), drawings]);
+    fillLines(LINES, page);
+    requestAnimationFrame(intro);
+  } catch (err) {
+    storyFailed(err);
+  }
+})();
+
+/* ---- Ambient life ---- */
+if (!reduce) gsap.to(spin, { rays: 360, duration: 80, ease: 'none', repeat: -1 });
+// a single sudden lunge: the snake stretches out from its tail and snaps back
+function dart(p, k = 1.16) {
+  if (reduce) return;
+  // on its own channel (dk, dsx, dsy), so it adds to the constant writhing instead of replacing it
+  gsap.timeline()
+    .to(p, { dsx: k, dsy: 2 - k * .9, dk: rand(-14, 14), duration: .14, ease: 'power2.out', overwrite: 'auto' })
+    .to(p, { dsx: 1, dsy: 1, dk: 0, duration: .5, ease: 'elastic.out(1, .45)' });
+}
+function ambient() {
+  if (reduce) return;
+  // every son writhes on his own: his own swing, speed, stretch and jitter, all out of step
+  snakes.forEach(p => {
+    const swing = rand(5, 15), dur = rand(.28, .85);
+    gsap.fromTo(p, { rotation: -swing }, { rotation: swing, duration: dur, ease: sine, yoyo: true, repeat: -1, delay: rand(0, dur) });
+    const sq = rand(.06, .16), sd = rand(.35, .9);
+    gsap.fromTo(p, { scaleX: 1 - sq }, { scaleX: 1 + sq, duration: sd, ease: sine, yoyo: true, repeat: -1, delay: rand(0, sd) });
+    const jx = rand(4, 14), jy = rand(4, 14);
+    gsap.fromTo(p, { x: -jx }, { x: jx, duration: rand(.4, 1.1), ease: sine, yoyo: true, repeat: -1, delay: rand(0, 1) });
+    gsap.fromTo(p, { y: -jy }, { y: jy, duration: rand(.4, 1.1), ease: sine, yoyo: true, repeat: -1, delay: rand(0, 1) });
+  });
+  // and every so often one of them lunges
+  (function lunge() { dart(snakes[Math.floor(Math.random() * snakes.length)]); gsap.delayedCall(rand(.25, .9), lunge); })();
+  // the horse bobs and its glow breathes; the clouds drift
+  gsap.fromTo(P.horse, { bob: 0 }, { bob: 18, duration: .8, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(shineL, { opacity: .7 }, { opacity: 1, duration: 1.9, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(cloudL, { x: -30 }, { x: 40, duration: 9, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(cloudR, { x: 40 }, { x: -30, duration: 11, ease: sine, yoyo: true, repeat: -1 });
+  // the sisters sway gently on their strings
+  gsap.fromTo(P.kadru, { sway: .4 }, { sway: -.4, duration: 4.4, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.vinata, { sway: -.3 }, { sway: .3, duration: 5.2, ease: sine, yoyo: true, repeat: -1 });
+}
+</script>
+</body>
+</html>

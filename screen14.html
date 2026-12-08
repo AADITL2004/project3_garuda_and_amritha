@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · The Forked Tongues</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --sky: #dda75d;
+    --cream: #fff7e6;
+    --red: #9b2a2a;
+    --font-display: "Yatra One", "Georgia", serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sky); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--sky); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Story card: the red panel and zigzag border from the title card */
+  .card {
+    position: fixed; z-index: 5; box-sizing: border-box;
+    width: min(500px, calc(100vw - 32px));
+    border: 30px solid transparent;
+    border-image: url(pro/card.webp) 175 fill / 30px round;
+    padding: 6px 10px 8px;
+    color: var(--cream); font-size: clamp(18px, 2.1vw, 28px); line-height: 1.35;
+    text-align: center; text-wrap: balance;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+  }
+  .card p { margin: 0; }
+
+  .controls {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--cream); box-sizing: border-box;
+    background: var(--red); color: var(--cream); cursor: pointer; display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+  }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 46px; height: 46px; }
+  .veil { position: fixed; inset: 0; z-index: 9; background: #100e56; opacity: 0; pointer-events: none; }
+  .hint {
+    position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none;
+    background: var(--red); color: var(--cream); border: 3px solid var(--cream); border-radius: 999px;
+    padding: 6px 16px 8px; font-size: clamp(16px, 1.6vw, 22px); white-space: nowrap; opacity: 0;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.3));
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Hand-drawn story card and buttons: the card keeps its drawn shape; the text shrinks to fit inside it */
+  .card { aspect-ratio: 5 / 2; height: auto; border: 0; border-image: none; padding: calc(min(500px, 100vw - 32px) * .07) calc(min(500px, 100vw - 32px) * .08);
+    background: url(ui/card.webp) center / 100% 100% no-repeat; display: grid; place-items: center; font-size: 26px; }
+  .card { overflow: hidden; min-height: 0; }
+  .card p { width: 100%; }
+  .btn { border: 0; background: var(--red) url(ui/next.webp) center / 100% 100% no-repeat; }
+  .btn svg { display: none; }
+  #prev { background-image: url(ui/prev.webp); }
+  .btn.home { background-image: url(ui/home.webp); }
+</style>
+</head>
+<body>
+<main class="viewport">
+  <h1 class="visually-hidden">The Forked Tongues</h1>
+  <canvas class="scene" id="scene" role="img" aria-label="Scene"></canvas>
+</main>
+
+<div class="card" id="card" aria-live="polite"><p id="text"></p></div>
+<script>
+// shrink the story text until it fits inside the drawn card
+(function () {
+  const card = document.getElementById('card'), text = document.getElementById('text');
+  if (!card || !text) return;
+  function fit() {
+    const cs = getComputedStyle(card);
+    const room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.min(28, Math.max(16, innerWidth * .021));
+    text.style.fontSize = size + 'px';
+    while (size > 11 && text.scrollHeight > room) { size -= 1; text.style.fontSize = size + 'px'; }
+  }
+  new MutationObserver(fit).observe(text, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
+</script>
+
+<a class="btn home" href="home.html" aria-label="Back to the home page">
+  <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg>
+</a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <span class="count" id="count" aria-hidden="true">1 / 3</span>
+  <button class="btn" id="next" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+<div class="veil" id="veil"></div>
+
+<script src="story-data.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script>
+const META = {"ground": {"x": 0, "y": 1574, "w": 4096, "h": 730}, "grassA": {"x": 417, "y": 1321, "w": 2999, "h": 983}, "grassB": {"x": 277, "y": 1406, "w": 3204, "h": 898}, "cobraR": {"x": 2579, "y": 1304, "w": 1230, "h": 1000}, "cobraG": {"x": 139, "y": 1291, "w": 1251, "h": 1013}, "drops": {"x": 1018, "y": 1555, "w": 2002, "h": 326}, "cobraRT": {"x": 3028, "y": 1359, "w": 86, "h": 44}, "cobraGT": {"x": 818, "y": 1343, "w": 99, "h": 51}};
+const W = 4096, H = 2304;
+const PREV_PAGE = 'screen13.html', NEXT_PAGE = 'story14.html';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+const SKY = '#dda75d';
+
+/* Each line: camera centre (x, y) and zoom (1 = full height), plus a patch for the card.
+   card.y is where the card's top sits; with b: true it is where the card's bottom sits */
+// each line's words and scene description arrive from data/story.json (see story-data.js)
+const LINES = [
+  { cam: { x: 2048, y: 1152, z: 1 }, card: { x: 2048, y: 220 } },
+  { cam: { x: 2048, y: 1500, z: 1.3 }, card: { x: 2048, y: 620 } },
+  { cam: { x: 3000, y: 1500, z: 1.6 }, card: { x: 2250, y: 830 } },
+];
+const WIDE = { x: 2048, y: 1152, z: 1 };
+
+/* ---- Scene ---- */
+const images = [];
+function sprite(name, origin = [0.5, 0.5], group = null, dir = 's14', m = META[name], file = name) {
+  const im = new Image();
+  im.src = `${dir}/${file}.webp`; im.decoding = 'async'; images.push(im);
+  return { name, im, m, group, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, ox: m.w * origin[0], oy: m.h * origin[1] };
+}
+const grp = (px, py, scale = 1) => ({ x: 0, y: 0, bob: 0, rot: 0, scale, px, py });
+const P = { ground: grp(2048, H), cobraG: grp(620, H), cobraR: grp(3250, H) };
+const ground = sprite('ground', [.5, 1], P.ground);
+const grassA = sprite('grassA', [.5, 1], P.ground), grassB = sprite('grassB', [.5, 1], P.ground);
+const drops = sprite('drops', [.5, .5], P.ground);   // the last drops of amrita on the blades
+const cobraG = sprite('cobraG', [.5, 1], P.cobraG), cobraR = sprite('cobraR', [.5, 1], P.cobraR);
+// each tongue flicks from its root at the mouth; at the end it splits in two
+const tG = sprite('cobraGT', [0, .55], P.cobraG), tG1 = sprite('cobraGT', [0, .55], P.cobraG), tG2 = sprite('cobraGT', [0, .55], P.cobraG);
+const tR = sprite('cobraRT', [1, .55], P.cobraR), tR1 = sprite('cobraRT', [1, .55], P.cobraR), tR2 = sprite('cobraRT', [1, .55], P.cobraR);
+const forks = [tG1, tG2, tR1, tR2];
+forks.forEach(t => t.opacity = 0);
+const ORDER = [ground, grassA, drops, grassB, cobraG, tG, tG1, tG2, cobraR, tR, tR1, tR2];
+
+const cam = { ...WIDE };
+let view = { s: 1, tx: 0, ty: 0 }, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+}
+function viewFor(c) {
+  const vw = innerWidth, vh = innerHeight, s = Math.max(vh / H, vw / W) * c.z;
+  let tx = vw / 2 - c.x * s, ty = vh / 2 - c.y * s;
+  tx = Math.min(0, Math.max(vw - W * s, tx)); ty = Math.min(0, Math.max(vh - H * s, ty));
+  return { s, tx, ty };
+}
+function camera() { view = viewFor(cam); }
+const fade = { opacity: 0 };
+// the lightning is shown only between clip[0] and clip[1], with soft, feathered ends, so it shoots across rather than popping on
+const soft = document.createElement('canvas'), sctx = soft.getContext('2d');
+function feather(p) {
+  const m = p.m, q = .5;
+  soft.width = Math.round(m.w * q); soft.height = Math.round(m.h * q);
+  sctx.globalCompositeOperation = 'source-over';
+  sctx.drawImage(p.im, 0, 0, soft.width, soft.height);
+  const a = (p.clip[0] - m.x) * q, b = (p.clip[1] - m.x) * q, f = 160 * q;
+  const g = sctx.createLinearGradient(a - f, 0, b + f, 0), w = (b - a) + 2 * f;
+  const st = (x) => Math.min(1, Math.max(0, (x - (a - f)) / w));
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(st(a + f), 'rgba(0,0,0,1)');
+  g.addColorStop(st(b - f), 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  if (b - a < 2 * f) { g.addColorStop(.5, 'rgba(0,0,0,' + Math.max(0, (b - a) / (2 * f)) + ')'); }
+  sctx.globalCompositeOperation = 'destination-in'; sctx.fillStyle = g; sctx.fillRect(0, 0, soft.width, soft.height);
+  return soft;
+}
+const flash = { a: 0 };   // the sky lights up for an instant when the bolt strikes
+const D2R = Math.PI / 180;
+function draw() {
+  camera();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = view.s * dpr;
+  for (const p of ORDER) {
+    if (!p.im.complete || !p.im.naturalWidth || p.opacity <= 0.001) continue;
+    if (p.clip && p.clip[1] - p.clip[0] < 1) continue;
+    const m = p.m, g = p.group;
+    ctx.setTransform(k, 0, 0, k, view.tx * dpr, view.ty * dpr);
+    if (g) {
+      ctx.translate(g.px + g.x, g.py + g.y + g.bob);
+      if (g.rot) ctx.rotate(g.rot * D2R);
+      if (g.scale !== 1) ctx.scale(g.scale, g.scale);
+      ctx.translate(-g.px, -g.py);
+    }
+    const f = p.follow;
+    if (f) {   // move with the sprite it follows, so the dust stays on the serpent's face as it recoils
+      const fg = f.group;
+      if (fg) { ctx.translate(fg.px + fg.x, fg.py + fg.y + fg.bob); ctx.translate(-fg.px, -fg.py); }
+      ctx.translate(f.m.x + f.ox + f.x, f.m.y + f.oy + f.y);
+      if (f.rotation) ctx.rotate(f.rotation * D2R);
+      if (f.scaleX !== 1 || f.scaleY !== 1) ctx.scale(f.scaleX, f.scaleY);
+      ctx.translate(-(f.m.x + f.ox), -(f.m.y + f.oy));
+    }
+    ctx.globalAlpha = fade.opacity * p.opacity * (g && g.opacity != null ? g.opacity : 1);
+    ctx.translate(m.x + p.ox + p.x, m.y + p.oy + p.y);
+    if (p.rotation) ctx.rotate(p.rotation * D2R);
+    if (p.scaleX !== 1 || p.scaleY !== 1) ctx.scale(p.scaleX, p.scaleY);
+    ctx.drawImage(p.clip ? feather(p) : p.im, -p.ox, -p.oy, m.w, m.h);
+  }
+  if (flash.a > 0.003) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = flash.a * fade.opacity;
+    ctx.fillStyle = '#fff6c8'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+}
+resize(); addEventListener('resize', () => { resize(); if (index >= 0) placeCard(LINES[index]); });
+gsap.ticker.add(draw);
+
+/* ---- Story card ---- */
+const card = document.getElementById('card'), text = document.getElementById('text');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), count = document.getElementById('count');
+function placeCard(line) {
+  card.style.left = card.style.right = card.style.top = card.style.width = '';
+  if (innerWidth < 700) { card.style.left = '16px'; card.style.right = '16px'; card.style.width = 'auto'; card.style.top = '84px'; return; }
+  const v = viewFor(line.cam), cw = card.offsetWidth, ch = card.offsetHeight;
+  const left = Math.min(innerWidth - cw - 16, Math.max(16, line.card.x * v.s + v.tx - cw / 2));
+  const y = line.card.y * v.s + v.ty - (line.card.b ? ch : 0);
+  const top = Math.min(innerHeight - ch - 96, Math.max(76, y));
+  card.style.left = left + 'px'; card.style.top = top + 'px';
+}
+function go(url) {
+  if (!url) return;
+  if (reduce) { location.href = url; return; }
+  gsap.to('#veil', { opacity: 1, duration: .35, ease: 'power1.in', onComplete: () => { location.href = url; } });
+}
+let index = -1, busy = false;
+function show(i, first = false) {
+  if (busy) return;
+  if (i < 0) return go(PREV_PAGE);
+  if (i >= LINES.length) return go(NEXT_PAGE);
+  busy = true;
+  const line = LINES[i], dir = i > index ? 1 : -1, from = index; index = i;
+  prevBtn.disabled = i === 0 && !PREV_PAGE; nextBtn.disabled = i === LINES.length - 1 && !NEXT_PAGE;
+  count.textContent = `${i + 1} / ${LINES.length}`;
+  const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+  if (!first && !reduce) tl.to(card, { y: -innerHeight, rotation: -4 * dir, duration: .3, ease: 'power2.in' });
+  tl.add(() => { text.textContent = line.text; placeCard(line); });
+  tl.to(cam, { ...line.cam, duration: reduce ? 0.01 : 1.4, ease: 'power2.inOut' }, '<');
+  if (reduce) tl.set(card, { y: 0, rotation: 0 });
+  else tl.fromTo(card, { y: -innerHeight, rotation: 5 },
+    { y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(0.6, 0.55)', transformOrigin: '50% 0%' }, '-=0.6');
+  // each line puts the scene in its own state; moving forward plays the moment, going back resets it
+  if (i === 0) { if (from < 0) arrive(); else state1(); }
+  if (i === 1) { lick(); }
+  if (i === 2) { split(); }
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (index < 0) return;
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+addEventListener('pageshow', () => gsap.set('#veil', { opacity: 0 }));
+gsap.set(card, { y: -innerHeight });
+
+/* ---- Moments on each line ---- */
+const sine = 'sine.inOut';
+let moment = null, flicker = null;
+function stop() {
+  moment && moment.kill(); moment = null; flicker && flicker.kill(); flicker = null;
+  gsap.killTweensOf([P.cobraG, P.cobraR], 'x,rot'); gsap.killTweensOf([tG, tR, ...forks, drops]);
+}
+function whole() { tG.opacity = tR.opacity = 1; tG.scaleX = tR.scaleX = 1; forks.forEach(t => { t.opacity = 0; t.rotation = 0; t.scaleX = 1; }); }
+function home() { Object.assign(P.cobraG, { x: 0, rot: 0 }); Object.assign(P.cobraR, { x: 0, rot: 0 }); }
+function dropsOn() { gsap.killTweensOf(drops); drops.opacity = 1; twinkle(); }
+// the tongues flick in and out
+function flick(speed = 1, list = [tG, tR]) {
+  flicker && flicker.kill();
+  if (reduce) return;
+  flicker = gsap.timeline({ repeat: -1, repeatDelay: 1.2 / speed })
+    .to(list, { scaleX: .25, duration: .09 / speed, yoyo: true, repeat: 3, ease: 'power1.inOut' });
+}
+function twinkle() { if (!reduce) gsap.fromTo(drops, { opacity: 1 }, { opacity: .45, duration: .7, ease: sine, yoyo: true, repeat: -1 }); }
+
+// line 1, settled: the serpents are back on either side of the grass
+function state1() { stop(); home(); whole(); dropsOn(); flick(); }
+// line 1: they slither back in from the river, one from each side
+function arrive() {
+  stop(); whole(); dropsOn();
+  if (reduce) { home(); return; }
+  P.cobraG.x = -1500; P.cobraR.x = 1500;
+  moment = gsap.timeline({ delay: .8, onComplete: () => flick() })
+    .to(P.cobraG, { x: 0, duration: 1.8, ease: 'power2.out' }, 0)
+    .to(P.cobraR, { x: 0, duration: 1.8, ease: 'power2.out' }, .15)
+    .fromTo([P.cobraG, P.cobraR], { rot: 0 }, { rot: 3, duration: .3, yoyo: true, repeat: 5, ease: sine }, 0)
+    // then they look about for the pot
+    .to(P.cobraG, { rot: -6, duration: .5, ease: sine, yoyo: true, repeat: 1 }, 2.1)
+    .to(P.cobraR, { rot: 6, duration: .5, ease: sine, yoyo: true, repeat: 1 }, 2.3);
+}
+// line 2: they lean in over the grass and lick at it, tongues flicking fast; the drops are licked away
+function lick() {
+  stop(); home(); whole(); dropsOn();
+  if (reduce) return;
+  moment = gsap.timeline({ delay: .8 })
+    .to(P.cobraG, { x: 170, rot: 8, duration: 1, ease: 'power2.inOut' }, 0)
+    .to(P.cobraR, { x: -170, rot: -8, duration: 1, ease: 'power2.inOut' }, .1)
+    .add(() => flick(3), .9)
+    .to(P.cobraG, { rot: 10, duration: .35, yoyo: true, repeat: 5, ease: sine }, 1.1)
+    .to(P.cobraR, { rot: -10, duration: .35, yoyo: true, repeat: 5, ease: sine }, 1.2)
+    .add(() => gsap.killTweensOf(drops), 2.2)
+    .to(drops, { opacity: 0, duration: 1.2, ease: 'power1.in' }, 2.2);
+}
+// line 3: the sharp blades cut; they jerk back, and each tongue splits into a fork
+function split() {
+  stop(); whole(); drops.opacity = 0;
+  Object.assign(P.cobraG, { x: 170, rot: 8 }); Object.assign(P.cobraR, { x: -170, rot: -8 });
+  const fork = () => { tG.opacity = tR.opacity = 0; forks.forEach(t => t.opacity = 1); };
+  if (reduce) { home(); fork(); tG1.rotation = -17; tG2.rotation = 17; tR1.rotation = 17; tR2.rotation = -17; return; }
+  moment = gsap.timeline({ delay: .9 })
+    // the cut: they recoil and shudder
+    .to(P.cobraG, { x: -60, rot: -6, duration: .25, ease: 'power3.out' })
+    .to(P.cobraR, { x: 60, rot: 6, duration: .25, ease: 'power3.out' }, '<')
+    .add(fork, '<')
+    .fromTo([tG1, tR2], { rotation: 0 }, { rotation: -17, duration: .4, ease: 'back.out(3)' }, '<')
+    .fromTo([tG2, tR1], { rotation: 0 }, { rotation: 17, duration: .4, ease: 'back.out(3)' }, '<')
+    .to([P.cobraG, P.cobraR], { bob: 12, duration: .06, yoyo: true, repeat: 7, ease: 'none' }, '<')
+    .to([P.cobraG, P.cobraR], { x: 0, rot: 0, duration: 1.2, ease: 'power2.inOut' }, '+=.3')
+    // and the forked tongues flick, as serpents' tongues have done ever since
+    .add(() => flick(1.3, forks));
+}
+
+/* ---- Puppet-theatre entrance: the ground and the grass spring up ---- */
+function intro() {
+  gsap.to(fade, { opacity: 1, duration: reduce ? 0 : .5 });
+  whole(); P.cobraG.x = -1500; P.cobraR.x = 1500;
+  if (reduce) { home(); show(0, true); return; }
+  P.ground.y = 900;
+  ambient();
+  const tl = gsap.timeline({ onComplete: () => show(0, true) }); tl.timeScale(1.5); // a quicker entrance
+  tl.to(P.ground, { y: 0, duration: 1.5, ease: 'elastic.out(0.55, 0.6)' }, 0)
+    .fromTo(P.ground, { rot: .8 }, { rot: 0, duration: 1.6, ease: 'elastic.out(0.6, 0.5)' }, 0);
+  tl.to({}, { duration: 0.3 });
+}
+// the drawings decode while the story's words are fetched; the scene starts once both are ready
+(async () => {
+  try {
+    const drawings = Promise.race([
+      Promise.all(images.map(i => i.decode().catch(() => {}))),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    const [page] = await Promise.all([storyPage('screen14'), drawings]);
+    fillLines(LINES, page);
+    requestAnimationFrame(intro);
+  } catch (err) {
+    storyFailed(err);
+  }
+})();
+
+/* ---- Ambient life ---- */
+function ambient() {
+  if (reduce) return;
+  // the kusha grass sways, the two clumps out of step
+  gsap.fromTo(grassA, { rotation: -.6 }, { rotation: .6, duration: 2.4, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(grassB, { rotation: .5 }, { rotation: -.5, duration: 2.0, ease: sine, yoyo: true, repeat: -1 });
+  // the serpents bob gently, out of step
+  gsap.fromTo(P.cobraG, { bob: -8 }, { bob: 8, duration: 1.6, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.cobraR, { bob: 8 }, { bob: -8, duration: 1.4, ease: sine, yoyo: true, repeat: -1 });
+}
+</script>
+</body>
+</html>

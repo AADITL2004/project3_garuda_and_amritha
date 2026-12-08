@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · The Cracked Egg</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --sky: #ddcd80;
+    --cream: #fff7e6;
+    --red: #9b2a2a;
+    --font-display: "Yatra One", "Georgia", serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sky); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--sky); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Story card: the red panel and zigzag border from the title card */
+  .card {
+    position: fixed; z-index: 5; box-sizing: border-box;
+    width: min(500px, calc(100vw - 32px));
+    border: 30px solid transparent;
+    border-image: url(pro/card.webp) 175 fill / 30px round;
+    padding: 6px 10px 8px;
+    color: var(--cream); font-size: clamp(18px, 2.1vw, 28px); line-height: 1.35;
+    text-align: center; text-wrap: balance;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+  }
+  .card p { margin: 0; }
+
+  .controls {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--cream); box-sizing: border-box;
+    background: var(--red); color: var(--cream); cursor: pointer; display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+  }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 46px; height: 46px; }
+  .veil { position: fixed; inset: 0; z-index: 9; background: #100e56; opacity: 0; pointer-events: none; }
+  /* tap prompt that floats over the egg */
+  .hint {
+    position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none;
+    background: var(--red); color: var(--cream); border: 3px solid var(--cream); border-radius: 999px;
+    padding: 6px 16px 8px; font-size: clamp(16px, 1.6vw, 22px); white-space: nowrap; opacity: 0;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.3));
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Hand-drawn story card and buttons: the card keeps its drawn shape; the text shrinks to fit inside it */
+  .card { aspect-ratio: 5 / 2; height: auto; border: 0; border-image: none; padding: calc(min(500px, 100vw - 32px) * .07) calc(min(500px, 100vw - 32px) * .08);
+    background: url(ui/card.webp) center / 100% 100% no-repeat; display: grid; place-items: center; font-size: 26px; }
+  .card { overflow: hidden; min-height: 0; }
+  .card p { width: 100%; }
+  .btn { border: 0; background: var(--red) url(ui/next.webp) center / 100% 100% no-repeat; }
+  .btn svg { display: none; }
+  #prev { background-image: url(ui/prev.webp); }
+  .btn.home { background-image: url(ui/home.webp); }
+</style>
+</head>
+<body>
+<main class="viewport">
+  <h1 class="visually-hidden">The Cracked Egg</h1>
+  <canvas class="scene" id="scene" role="img" aria-label="Scene"></canvas>
+</main>
+
+<div class="card" id="card" aria-live="polite"><p id="text"></p></div>
+<script>
+// shrink the story text until it fits inside the drawn card
+(function () {
+  const card = document.getElementById('card'), text = document.getElementById('text');
+  if (!card || !text) return;
+  function fit() {
+    const cs = getComputedStyle(card);
+    const room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.min(28, Math.max(16, innerWidth * .021));
+    text.style.fontSize = size + 'px';
+    while (size > 11 && text.scrollHeight > room) { size -= 1; text.style.fontSize = size + 'px'; }
+  }
+  new MutationObserver(fit).observe(text, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
+</script>
+
+<a class="btn home" href="home.html" aria-label="Back to the home page">
+  <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg>
+</a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <span class="count" id="count" aria-hidden="true">1 / 5</span>
+  <button class="btn" id="next" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+<div class="veil" id="veil"></div>
+<div class="hint" id="hint" aria-hidden="true">Tap the egg</div>
+
+<script src="story-data.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script>
+const META = {"cloud-blue": {"x": -80, "y": 0, "w": 2432, "h": 795}, "cloud-teal": {"x": 1650, "y": 0, "w": 2526, "h": 635}, "hill-green": {"x": 1046, "y": 643, "w": 3130, "h": 1661}, "hill-brown": {"x": -80, "y": 1171, "w": 2574, "h": 1133}, "ground": {"x": 0, "y": 1939, "w": 4096, "h": 365}, "snake-a1": {"x": 274, "y": 1981, "w": 647, "h": 176, "d": -1}, "snake-a2": {"x": 844, "y": 1971, "w": 595, "h": 289, "d": 1}, "snake-a3": {"x": 1294, "y": 2145, "w": 417, "h": 136, "d": 1}, "snake-a4": {"x": 1410, "y": 1949, "w": 471, "h": 227, "d": -1}, "snake-b1": {"x": 103, "y": 2041, "w": 579, "h": 218, "d": 1}, "snake-b2": {"x": 704, "y": 2126, "w": 564, "h": 167, "d": -1}, "snake-c1": {"x": 0, "y": 2187, "w": 230, "h": 103, "d": -1}, "snake-c2": {"x": 0, "y": 1936, "w": 476, "h": 229, "d": 1}, "snake-c3": {"x": 342, "y": 2076, "w": 390, "h": 149, "d": 1}, "snake-c4": {"x": 507, "y": 1853, "w": 578, "h": 186, "d": -1}, "snake-d1": {"x": 790, "y": 1807, "w": 705, "h": 323, "d": 1}, "snake-d2": {"x": 1267, "y": 2082, "w": 514, "h": 129, "d": -1}, "snake-d3": {"x": 1567, "y": 1832, "w": 723, "h": 208, "d": -1}, "snake-d4": {"x": 1933, "y": 2051, "w": 419, "h": 161, "d": 1}, "vinata": {"x": 3018, "y": 1141, "w": 1041, "h": 1163}, "egg-whole": {"x": 2953, "y": 1985, "w": 306, "h": 319}, "egg-crack": {"x": 2953, "y": 1985, "w": 306, "h": 319}, "egg-split": {"x": 2946, "y": 1954, "w": 397, "h": 350}, "egg-broken": {"x": 2826, "y": 2123, "w": 551, "h": 181}, "glow": {"x": 3001, "y": 1971, "w": 293, "h": 333}, "egg-garuda": {"x": 2617, "y": 1971, "w": 303, "h": 333}, "aruna": {"x": 1630, "y": 466, "w": 886, "h": 1186}, "orb": {"x": 2379, "y": 752, "w": 142, "h": 151}, "ray1": {"x": 1423, "y": 710, "w": 452, "h": 134}, "ray2": {"x": 1428, "y": 501, "w": 444, "h": 166}, "ray3": {"x": 1489, "y": 838, "w": 412, "h": 318}, "ray4": {"x": 1565, "y": 274, "w": 375, "h": 296}, "ray5": {"x": 1798, "y": 78, "w": 212, "h": 401}, "ray6": {"x": 2017, "y": 35, "w": 118, "h": 397}, "ray7": {"x": 2156, "y": 152, "w": 217, "h": 348}, "ray8": {"x": 2267, "y": 292, "w": 309, "h": 266}, "ray9": {"x": 2276, "y": 815, "w": 462, "h": 276}, "ray10": {"x": 2317, "y": 469, "w": 385, "h": 201}, "ray11": {"x": 2312, "y": 653, "w": 426, "h": 144}};
+const W = 4096, H = 2304;
+const PREV_PAGE = 'screen2.html', NEXT_PAGE = 'story3.html';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+const SKY = '#ddcd80', LIGHT = '#f8e25a';
+
+/* Each line: camera centre (x, y) and zoom (1 = the whole painting), plus a patch of sky for the card */
+// each line's words and scene description arrive from data/story.json (see story-data.js)
+const LINES = [
+  { cam: { x: 2048, y: 1250, z: 1.08 }, card: { x: 2048, y: 560 } },
+  { cam: { x: 3050, y: 1880, z: 2.3 }, card: { x: 2600, y: 1400 } },
+  { cam: { x: 2900, y: 1150, z: 1.35 }, card: { x: 3500, y: 380 } },
+  { cam: { x: 2250, y: 1000, z: 1.7 }, card: { x: 3100, y: 380 } },
+  { cam: { x: 2048, y: 1152, z: 1 }, card: { x: 3300, y: 700 } },
+];
+const WIDE = { x: 2048, y: 1152, z: 1 };
+const SUN = { x: 2075, y: 840 };          // Aruna's head, the middle of his rays
+const EGG = { x0: 2930, y0: 1940, x1: 3360, y1: 2304 }; // tappable area of Aruna's egg
+
+/* ---- Scene: sprites drawn on one canvas, some hung in puppets (groups) with their own pivot ---- */
+const images = [];
+function sprite(name, origin = [0.5, 0.5], group = null) {
+  const m = META[name], im = new Image();
+  im.src = `s3/${name}.webp`; im.decoding = 'async'; images.push(im);
+  return { name, im, m, group, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, ox: m.w * origin[0], oy: m.h * origin[1] };
+}
+function puppet(name, from) {
+  const m = META[name];
+  return { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: m.x + m.w / 2, py: from === 'top' ? m.y : m.y + m.h };
+}
+const names = pre => Object.keys(META).filter(k => k.startsWith(pre)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+const DEPTHS = ['a', 'b', 'c', 'd']; // back to front
+
+const P = {
+  cloudT: puppet('cloud-teal', 'top'), cloudB: puppet('cloud-blue', 'top'),
+  hillG: puppet('hill-green', 'bottom'), hillB: puppet('hill-brown', 'bottom'), ground: puppet('ground', 'bottom'),
+  vinata: puppet('vinata', 'top'), eggs: puppet('egg-garuda', 'bottom'),
+  aruna: { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: SUN.x, py: SUN.y },
+  sun: { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: SUN.x, py: SUN.y },
+};
+DEPTHS.forEach(d => { P['sn' + d] = puppet('ground', 'bottom'); });
+P.eggs.px = 2980;
+
+const cloudT = sprite('cloud-teal', [.5, 0], P.cloudT), cloudB = sprite('cloud-blue', [.5, 0], P.cloudB);
+const hillG = sprite('hill-green', [.5, 1], P.hillG), hillB = sprite('hill-brown', [.5, 1], P.hillB);
+const ground = sprite('ground', [.5, 1], P.ground);
+const snakes = DEPTHS.map(d => names(`snake-${d}`).map(n => sprite(n, [.5, .7], P['sn' + d])));
+const vinata = sprite('vinata', [.3, 1], P.vinata);
+const glow = sprite('glow', [.5, .5], P.eggs);
+const eggG = sprite('egg-garuda', [.5, 1], P.eggs);
+const egg = {
+  whole: sprite('egg-whole', [.5, 1], P.eggs), crack: sprite('egg-crack', [.5, 1], P.eggs),
+  split: sprite('egg-split', [.4, 1], P.eggs), broken: sprite('egg-broken', [.4, 1], P.eggs),
+};
+const rays = names('ray').map(n => {
+  const m = META[n], cx = m.x + m.w / 2, cy = m.y + m.h / 2, dx = cx - SUN.x, dy = cy - SUN.y, len = Math.hypot(dx, dy);
+  // each ray grows out from its end nearest Aruna's head
+  const ox = Math.min(1, Math.max(0, (SUN.x - m.x) / m.w)), oy = Math.min(1, Math.max(0, (SUN.y - m.y) / m.h));
+  return Object.assign(sprite(n, [ox, oy], P.sun), { ux: dx / len, uy: dy / len });
+});
+const aruna = sprite('aruna', [.5, .5], P.aruna);
+const orb = sprite('orb', [.5, .5]);
+const flyGlow = sprite('glow', [.5, .5]); // the ball of light that leaves the egg
+
+// back to front, matching the painting
+const ORDER = [cloudT, cloudB, hillG, hillB, ground, ...snakes.flat(), vinata, glow, eggG,
+  egg.whole, egg.crack, egg.split, egg.broken, ...rays, aruna, orb, flyGlow];
+
+// before the egg is cracked
+[egg.crack, egg.split, egg.broken, glow, orb, flyGlow, aruna, ...rays].forEach(p => { p.opacity = 0; });
+
+const cam = { ...WIDE };
+let view = { s: 1, tx: 0, ty: 0 }, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+}
+function viewFor(c) {
+  const vw = innerWidth, vh = innerHeight, s = Math.max(vh / H, vw / W) * c.z;
+  let tx = vw / 2 - c.x * s, ty = vh / 2 - c.y * s;
+  tx = Math.min(0, Math.max(vw - W * s, tx)); ty = Math.min(0, Math.max(vh - H * s, ty));
+  return { s, tx, ty };
+}
+function camera() { view = viewFor(cam); }
+const fade = { opacity: 0 }, wash = { opacity: 0 };
+function draw() {
+  camera();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = view.s * dpr;
+  for (const p of ORDER) {
+    if (!p.im.complete || !p.im.naturalWidth || p.opacity <= 0.001) continue;
+    const m = p.m, g = p.group;
+    ctx.setTransform(k, 0, 0, k, view.tx * dpr, view.ty * dpr);
+    if (g) {
+      ctx.translate(g.px + g.x, g.py + g.y + g.bob);
+      const r = g.rot + g.sway; if (r) ctx.rotate(r * Math.PI / 180);
+      if (g.scale !== 1) ctx.scale(g.scale, g.scale);
+      ctx.translate(-g.px, -g.py);
+    }
+    ctx.translate(m.x + p.ox + p.x, m.y + p.oy + p.y);
+    if (p.rotation) ctx.rotate(p.rotation * Math.PI / 180);
+    if (p.scaleX !== 1 || p.scaleY !== 1) ctx.scale(p.scaleX, p.scaleY);
+    ctx.globalAlpha = fade.opacity * p.opacity;
+    ctx.drawImage(p.im, -p.ox, -p.oy, m.w, m.h);
+  }
+  if (wash.opacity > 0) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = wash.opacity;
+    ctx.fillStyle = LIGHT; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  placeHint();
+}
+resize(); addEventListener('resize', () => { resize(); if (index >= 0) placeCard(LINES[index]); });
+gsap.ticker.add(draw);
+
+/* ---- Story card ---- */
+const card = document.getElementById('card'), text = document.getElementById('text'), hint = document.getElementById('hint');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), count = document.getElementById('count');
+function placeCard(line) {
+  card.style.left = card.style.right = card.style.top = card.style.width = '';
+  if (innerWidth < 700) { card.style.left = '16px'; card.style.right = '16px'; card.style.width = 'auto'; card.style.top = '84px'; return; }
+  const v = viewFor(line.cam), cw = card.offsetWidth;
+  const left = Math.min(innerWidth - cw - 16, Math.max(16, line.card.x * v.s + v.tx - cw / 2));
+  const top = Math.min(innerHeight * 0.45, Math.max(76, line.card.y * v.s + v.ty));
+  card.style.left = left + 'px'; card.style.top = top + 'px';
+}
+function placeHint() {
+  if (hint.style.opacity === '0' || !hint.style.opacity) return;
+  hint.style.left = ((EGG.x0 + EGG.x1) / 2 * view.s + view.tx) + 'px';
+  hint.style.top = (EGG.y0 * view.s + view.ty - 14) + 'px';
+}
+function go(url) {
+  if (!url) return;
+  if (reduce) { location.href = url; return; }
+  gsap.to('#veil', { opacity: 1, duration: .35, ease: 'power1.in', onComplete: () => { location.href = url; } });
+}
+let index = -1, busy = false;
+function show(i, first = false) {
+  if (busy) return;
+  if (index === 1 && i === 2 && stage < 3) return tap(); // the egg has to hatch before the story moves on
+  if (i < 0) return go(PREV_PAGE);
+  if (i >= LINES.length) return go(NEXT_PAGE);
+  busy = true;
+  const line = LINES[i], dir = i > index ? 1 : -1; index = i;
+  prevBtn.disabled = i === 0 && !PREV_PAGE; nextBtn.disabled = i === LINES.length - 1 && !NEXT_PAGE;
+  count.textContent = `${i + 1} / ${LINES.length}`;
+  showHint(false);
+  const tl = gsap.timeline({ onComplete: () => { busy = false; if (i === 1 && stage < 3) showHint(true); } });
+  if (!first && !reduce) tl.to(card, { y: -innerHeight, rotation: -4 * dir, duration: .3, ease: 'power2.in' });
+  tl.add(() => { text.textContent = line.text; placeCard(line); });
+  tl.to(cam, { ...line.cam, duration: reduce ? 0.01 : 1.4, ease: 'power2.inOut' }, '<');
+  if (reduce) tl.set(card, { y: 0, rotation: 0 });
+  else tl.fromTo(card, { y: -innerHeight, rotation: 5 },
+    { y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(0.6, 0.55)', transformOrigin: '50% 0%' }, '-=0.6');
+  if (i === 2) gsap.delayedCall(reduce ? 0 : 1.6, curse);
+  bow(i === 3);
+  fly(i === 4);
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (index < 0) return;
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+addEventListener('pageshow', e => { gsap.set('#veil', { opacity: 0 }); if (e.persisted) location.reload(); });
+gsap.set(card, { y: -innerHeight });
+
+function showHint(on) {
+  gsap.to(hint, { opacity: on ? 1 : 0, duration: .3, overwrite: 'auto' });
+  if (on && !reduce) gsap.fromTo(hint, { y: 0 }, { y: -10, duration: .7, ease: 'sine.inOut', yoyo: true, repeat: -1, overwrite: false });
+}
+
+/* ---- Tap the egg: crack, glow through the split, then burst ---- */
+let stage = 0;
+function overEgg(e) {
+  const sx = (e.clientX - view.tx) / view.s, sy = (e.clientY - view.ty) / view.s;
+  return sx > EGG.x0 && sx < EGG.x1 && sy > EGG.y0 && sy < EGG.y1;
+}
+canvas.addEventListener('pointermove', e => { canvas.style.cursor = index === 1 && stage < 3 && overEgg(e) ? 'pointer' : ''; });
+canvas.addEventListener('pointerup', e => { if (index === 1 && overEgg(e)) tap(); });
+
+const eggSprites = [egg.whole, egg.crack, egg.split];
+function shake(strength) {
+  if (reduce) return;
+  gsap.timeline()
+    .to(eggSprites, { rotation: strength, duration: .07, ease: 'sine.out' })
+    .to(eggSprites, { rotation: -strength * .8, duration: .09, ease: 'sine.inOut' })
+    .to(eggSprites, { rotation: strength * .5, duration: .09, ease: 'sine.inOut' })
+    .to(eggSprites, { rotation: 0, duration: .35, ease: 'elastic.out(1, .4)' });
+}
+let hatching = false;
+function tap() {
+  if (stage >= 3 || hatching || busy) return;
+  stage++;
+  if (stage === 1) { egg.whole.opacity = 0; egg.crack.opacity = 1; shake(6); }
+  if (stage === 2) {
+    egg.crack.opacity = 0; egg.split.opacity = 1; shake(9);
+    // the ball of light shows through the split and throbs
+    gsap.to(glow, { opacity: 1, duration: .4 });
+    if (!reduce) gsap.fromTo(glow, { scaleX: .9, scaleY: .9 }, { scaleX: 1.12, scaleY: 1.12, duration: .55, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  }
+  if (stage === 3) hatch();
+}
+function hatch() {
+  hatching = true; busy = true; showHint(false); canvas.style.cursor = '';
+  egg.split.opacity = 0; egg.broken.opacity = 1;
+  gsap.killTweensOf(glow); glow.opacity = 0;
+  const reveal = () => {
+    aruna.opacity = 1; rays.forEach(r => { r.opacity = 1; });
+    flyGlow.opacity = 0; flyGlow.scaleX = flyGlow.scaleY = 1;
+    gsap.to(wash, { opacity: 0, duration: reduce ? 0 : 1.4, ease: 'power1.out' });
+    if (!reduce) rays.forEach((r, i) => gsap.fromTo(r, { scaleX: 0, scaleY: 0 }, { scaleX: 1, scaleY: 1, duration: 1.1, delay: .25 + i * .06, ease: 'elastic.out(0.7, 0.5)' }));
+    hatching = false; busy = false;
+    ambientSun();
+  };
+  if (reduce) { wash.opacity = 1; return reveal(); }
+  // the light leaves the egg, rises to where Aruna will be, then swells past the edges of the screen
+  const m = flyGlow.m, gx = m.x + m.w / 2, gy = m.y + m.h / 2;
+  flyGlow.opacity = 1; flyGlow.x = 0; flyGlow.y = 0;
+  shake(12);
+  gsap.to(cam, { ...WIDE, x: 2600, y: 1300, z: 1.05, duration: 1.6, ease: 'power2.inOut' });
+  const cover = () => 2.6 * Math.hypot(innerWidth, innerHeight) / (Math.min(m.w, m.h) * view.s);
+  gsap.timeline({ onComplete: reveal })
+    .fromTo(flyGlow, { scaleX: .6, scaleY: .6 }, { scaleX: 1.3, scaleY: 1.3, duration: .35, ease: 'back.out(3)' })
+    .to(flyGlow, { x: SUN.x - gx, y: SUN.y + 60 - gy, duration: 1.3, ease: 'power2.inOut' })
+    .to(flyGlow, { scaleX: 1.8, scaleY: 1.8, duration: 1.3, ease: 'sine.inOut' }, '<')
+    .add(() => { const c = cover(); gsap.to(flyGlow, { scaleX: c, scaleY: c, duration: 1, ease: 'power3.in' }); })
+    .to(wash, { opacity: 1, duration: .45, ease: 'power1.in' }, '+=0.55');
+}
+
+/* ---- The curse: a purple light leaves Aruna's raised hand, reaches Vinata, swells to her size and dissolves ---- */
+function curse() {
+  if (index !== 2 || stage < 3) return;
+  const m = orb.m, vm = vinata.m;
+  const sx = P.aruna.x, sy = P.aruna.y + P.aruna.bob;
+  const tx = vm.x + vm.w * .42 - (m.x + m.w / 2), ty = vm.y + vm.h * .5 - (m.y + m.h / 2);
+  const size = Math.max(vm.w / m.w, vm.h / m.h);
+  gsap.killTweensOf(orb);
+  gsap.set(orb, { x: sx, y: sy, opacity: 0, scaleX: .2, scaleY: .2, rotation: 0 });
+  if (reduce) return;
+  gsap.timeline()
+    .to(orb, { opacity: 1, scaleX: 1.5, scaleY: 1.5, duration: .5, ease: 'back.out(2.5)' })
+    .to(orb, { scaleX: 1.1, scaleY: 1.1, duration: .35, ease: 'sine.inOut', yoyo: true, repeat: 1 })
+    .to(orb, { keyframes: { x: [sx, (sx + tx) / 2, tx], y: [sy, Math.min(sy, ty) - 380, ty], easeEach: 'sine.inOut' }, rotation: 360, duration: 1.5, ease: 'power1.inOut' })
+    .add(() => flinch())
+    .to(orb, { scaleX: size, scaleY: size, duration: 1.1, ease: 'power2.out' })
+    .to(orb, { opacity: 0, duration: 1.6, ease: 'power1.in' }, '<0.2');
+}
+function flinch() {
+  gsap.timeline()
+    .to(vinata, { x: 40, rotation: 3, duration: .18, ease: 'power2.out' })
+    .to(vinata, { x: 0, rotation: 0, duration: 1.2, ease: 'elastic.out(1, .35)' });
+}
+// on the slavery line Vinata bows lower
+let bowed = false;
+function bow(on) {
+  if (on === bowed) return; bowed = on;
+  gsap.to(vinata, { rotation: on ? -4 : 0, y: on ? 30 : 0, duration: reduce ? .01 : 1.4, ease: 'power2.inOut', delay: on ? .8 : 0 });
+}
+// on the last line Aruna rises out of the sky; going back brings him home
+let flown = false;
+function fly(on) {
+  if (on === flown || stage < 3) return; flown = on;
+  const d = reduce ? .01 : on ? 2.8 : 1.6;
+  gsap.to([P.aruna, P.sun], { y: on ? -2600 : 0, duration: d, ease: on ? 'power2.in' : 'power2.out', delay: on ? 1 : 0, overwrite: 'auto' });
+  if (!reduce) gsap.to([P.aruna, P.sun], { keyframes: { x: on ? [0, 60, -40, 0] : [0] }, duration: d, delay: on ? 1 : 0 });
+}
+
+/* ---- Puppet-theatre entrance: clouds and Vinata drop on strings, the land springs up from below ---- */
+const land = [P.hillG, P.hillB, P.ground, ...DEPTHS.map(d => P['sn' + d]), P.eggs];
+function intro() {
+  gsap.to(fade, { opacity: 1, duration: reduce ? 0 : .5 });
+  if (reduce) { show(0, true); return; }
+  land.forEach(g => { g.y = 1700; });
+  [P.cloudT, P.cloudB, P.vinata].forEach(g => { g.y = -2600; });
+  const tl = gsap.timeline({ onComplete: () => { ambient(); show(0, true); } }); tl.timeScale(1.5); // a quicker entrance
+  const spring = (g, at, tilt) => {
+    tl.to(g, { y: 0, duration: 1.5, ease: 'elastic.out(0.55, 0.6)' }, at)
+      .fromTo(g, { rot: tilt }, { rot: 0, duration: 1.6, ease: 'elastic.out(0.6, 0.5)' }, at);
+  };
+  const drop = (g, at, swing) => {
+    tl.to(g, { y: 0, duration: 1.7, ease: 'elastic.out(0.6, 0.55)' }, at)
+      .fromTo(g, { rot: swing }, { rot: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, at);
+  };
+  drop(P.cloudT, 0.15, 3); drop(P.cloudB, 0.3, -3);
+  spring(P.hillG, 0.6, -1.2); spring(P.hillB, 0.76, 1.2); spring(P.ground, 0.92, -.8);
+  DEPTHS.forEach((d, i) => spring(P['sn' + d], 1.1 + i * .14, (i % 2 ? -1 : 1) * 2));
+  drop(P.vinata, 1.6, 4);
+  spring(P.eggs, 2.0, -3);
+  tl.to({}, { duration: 0.2 });
+}
+// the drawings decode while the story's words are fetched; the scene starts once both are ready
+(async () => {
+  try {
+    const drawings = Promise.race([
+      Promise.all(images.map(i => i.decode().catch(() => {}))),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    const [page] = await Promise.all([storyPage('screen3'), drawings]);
+    fillLines(LINES, page);
+    requestAnimationFrame(intro);
+  } catch (err) {
+    storyFailed(err);
+  }
+})();
+
+/* ---- Ambient life ---- */
+const sine = 'sine.inOut', rand = gsap.utils.random;
+function ambient() {
+  if (reduce) return;
+  const wander = (g, min, max) => gsap.to(g, { x: rand(min, max), duration: rand(3.5, 7), ease: sine, onComplete: () => wander(g, min, max) });
+  wander(P.cloudB, -40, 40); wander(P.cloudT, -40, 40);
+  wander(P.hillG, -30, 30); wander(P.hillB, -30, 30);
+
+  // snakes slither the way they face: the farther rows small and slow, the nearer rows bigger and quicker
+  const DEPTH = { a: [16, 3.6, 1], b: [26, 3, 1.5], c: [38, 2.5, 2], d: [52, 2, 2.5] };
+  DEPTHS.forEach(dp => snakes[DEPTHS.indexOf(dp)].forEach(p => {
+    const [reach0, dur0, tilt] = DEPTH[dp], d = p.m.d;
+    const reach = (p.m.x <= 2 ? .3 : 1) * rand(reach0 * .8, reach0 * 1.2), dur = rand(dur0 * .85, dur0 * 1.15);
+    gsap.fromTo(p, { x: -reach * d * .5 }, { x: reach * d * .5, duration: dur, ease: sine, yoyo: true, repeat: -1, delay: rand(0, dur) });
+    gsap.fromTo(p, { rotation: -tilt, y: -reach * .08 }, { rotation: tilt, y: reach * .08, duration: dur / 2, ease: sine, yoyo: true, repeat: -1, delay: rand(0, dur) });
+  }));
+
+  // Vinata sways on her strings
+  gsap.fromTo(P.vinata, { sway: -.5 }, { sway: .5, duration: 4, ease: sine, yoyo: true, repeat: -1 });
+
+  // the eggs stir now and then (Aruna's only until it hatches)
+  [[eggG, 0], [egg.whole, 1], [egg.crack, 1]].forEach(([p, i]) => {
+    gsap.timeline({ repeat: -1, repeatDelay: rand(2, 4), delay: 1 + i * 1.4 })
+      .to(p, { rotation: 4, duration: .22, ease: 'sine.out' })
+      .to(p, { rotation: -3.5, duration: .3, ease: sine })
+      .to(p, { rotation: 2, duration: .26, ease: sine })
+      .to(p, { rotation: 0, duration: .4, ease: 'elastic.out(1, .4)' });
+  });
+}
+function ambientSun() {
+  if (reduce) return;
+  // Aruna floats; his rays breathe in and out one after another and the whole sun turns a little
+  gsap.fromTo([P.aruna, P.sun], { bob: -16 }, { bob: 16, duration: 2.6, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.sun, { rot: -4 }, { rot: 4, duration: 6, ease: sine, yoyo: true, repeat: -1 });
+  rays.forEach((r, i) => gsap.fromTo(r, { x: 0, y: 0 }, { x: r.ux * 26, y: r.uy * 26, duration: 1.2, ease: sine, yoyo: true, repeat: -1, delay: 1.6 + i * .12 }));
+}
+</script>
+</body>
+</html>
