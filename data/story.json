@@ -1,0 +1,426 @@
+{
+  "title": "Garuda and Amrita",
+  "pages": {
+    "prologue": {
+      "title": "Prologue",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "There was a time when snakes didn't have a forked tongue.",
+          "scene": "A dark blue night painted in Madhubani style, with white patterned hills and swirls. A green serpent with a slender forked tongue weaves across the scene."
+        },
+        {
+          "text": "But it all changed because of two sisters, a chase for immortality and a bird in ancient India.",
+          "scene": "The patterned night landscape again, with the serpent coiled among the white swirling hills, hinting at the story to come."
+        },
+        {
+          "text": "This is that story.",
+          "scene": "The night scene settles, the serpent resting among the hills, as the story is about to begin."
+        }
+      ]
+    },
+    "screen2": {
+      "title": "Kashyapa's Family",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Eons ago, at the beginning of the world, there was a great sage. Kashyapa.",
+          "scene": "Kashyapa, an old sage with a long grey beard and a patterned white shawl, stands before a thatched hut holding a small pot, one hand raised in blessing."
+        },
+        {
+          "text": "He had two wives, Kadru and Vinata.",
+          "scene": "Beside the sage stand his two wives: Kadru in a bright orange striped sari with her hair in a long braid, and Vinata in a deep red sari with a red veil."
+        },
+        {
+          "text": "They were sisters and they never stopped competing.",
+          "scene": "The two sisters face each other in front of the hut, each trying to outdo the other."
+        },
+        {
+          "text": "Kadru and Vinata both bore sons, a boon of the great sage.",
+          "scene": "Kashyapa raises his hand over both sisters, granting each the boon of sons, while a small fire glows between them."
+        },
+        {
+          "text": "Kadru bore a thousand snakes for her sons",
+          "scene": "Kadru holds out her hand, and a swarm of small green and red serpents spills across the ground around her."
+        },
+        {
+          "text": "and Vinata laid two eggs",
+          "scene": "Vinata sits with two large white eggs beside her, watching them hopefully."
+        }
+      ]
+    },
+    "screen3": {
+      "title": "The Cracked Egg",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Vinata saw Kadru’s children, all playing with each other, while her eggs lay unhatched for centuries.",
+          "scene": "Vinata sits beside her two unhatched eggs, while Kadru's many young serpents play and wriggle together on the green hills nearby."
+        },
+        {
+          "text": "Impatient and envious, she cracked an egg and out came her first son, Aruna.",
+          "scene": "Vinata, envious and impatient, cracks open one egg. Golden light and rays burst out as her first son appears."
+        },
+        {
+          "text": "Aruna, his growth still unfinished, cursed Vinata for her impatience.",
+          "scene": "Aruna rises from the broken shell, a young man in yellow with a red crown, but only his upper body has formed. He frowns at his mother."
+        },
+        {
+          "text": "He was born torso-up and cursed Vinata to a life of slavery under her sister.",
+          "scene": "Aruna, born torso-up, points at Vinata and curses her, while the serpents coil on the hills behind."
+        },
+        {
+          "text": "However, he promised his mother that his brother will be her savior and flew into the sky",
+          "scene": "Aruna lifts into the bright sky, glowing like the dawn, as Vinata watches him go beside the last unbroken egg."
+        }
+      ]
+    },
+    "screen4": {
+      "title": "The White Horse",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Years passed and one evening, the sisters were walking along a shore when they saw a brilliant white horse.",
+          "scene": "Evening on a sandy shore with rolling blue waves. Kadru and Vinata walk along the beach under a large patterned sun."
+        },
+        {
+          "text": "It was Uchchaishravas, the king of the horses and its pure bright hide shone like the sun.",
+          "scene": "A brilliant white horse with an ornate red and gold saddle cloth and a flowing patterned mane stands shining on the shore, its hide gleaming like the sun."
+        },
+        {
+          "text": "Kadru smiled and asked Vinata “What colour do you think it’s tail is?”",
+          "scene": "Kadru, in her orange sari, smiles slyly and gestures toward the horse's tail as she speaks to Vinata."
+        },
+        {
+          "text": "Vinata answered “White, of course”",
+          "scene": "Vinata, in her red sari and veil, answers calmly, sure that the tail is white."
+        },
+        {
+          "text": "“No” said Kadru, it’s tail is black",
+          "scene": "Kadru shakes her head and insists that the tail is black, while the white horse stands between them."
+        }
+      ]
+    },
+    "screen5": {
+      "title": "The Bet",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "‘Let’s make a bet, whoever is wrong is the other’s slave’, Kadru said.",
+          "scene": "Night falls. A pale blue moon with a calm face hangs in the dark sky above dark hills, as Kadru stretches out her arm to make the bet."
+        },
+        {
+          "text": "That night, Kadru gathered her sons and told them to find the horse and coil around its tail to make it appear black.",
+          "scene": "Kadru gathers her serpent sons in the moonlight, pointing toward the white horse, telling them to coil around its tail."
+        },
+        {
+          "text": "Reluctantly, they agreed and then morning came.",
+          "scene": "The serpents slither toward the horse, and a ball of golden light rises over the hills and swells until morning floods the whole screen with yellow."
+        }
+      ]
+    },
+    "screen6": {
+      "title": "The Black Tail",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "The next morning, the sisters went to see the horse.",
+          "scene": "Morning under a golden sun with yellow rays and soft grey clouds. Kadru and Vinata walk out over the brown hills to see the horse."
+        },
+        {
+          "text": "Its tail was black, with Kadru’s sons coiled around it.",
+          "scene": "The white horse stands in the sunlight, and its tail is covered in dark coiled serpents, making it look black."
+        },
+        {
+          "text": "Vinata had lost the bet, and so she became Kadru’s slave.",
+          "scene": "Vinata bows her head in defeat as Kadru triumphs: Vinata has lost the bet and becomes her sister's slave."
+        }
+      ]
+    },
+    "screen7": {
+      "title": "The Blazing Bird",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Years passed, and at last the second egg hatched.",
+          "scene": "Years later, the second great egg rests on the ground under a sky of clouds, and cracks begin to spread across its shell."
+        },
+        {
+          "text": "Out burst Garuda, blazing so brightly that the gods mistook him for fire itself.",
+          "scene": "The egg splits open and Garuda bursts out, a mighty bird-man with a beak, a jewelled crown topped by a snake, and huge red and green wings, blazing with fiery light. Small gods watch from the clouds, mistaking him for fire."
+        },
+        {
+          "text": "The gods begged him to dim his light, and Garuda gently obeyed.",
+          "scene": "The gods plead with Garuda, and his fierce glow softens and dims as he gently obeys."
+        }
+      ]
+    },
+    "screen8": {
+      "title": "The Scorching Sun",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Garuda found his mother, now a slave to Kadru, and he had to serve Kadru too.",
+          "scene": "Under a huge golden sun with turning rays, Garuda stands with his wings spread, while Vinata, now a slave, kneels below on the ground."
+        },
+        {
+          "text": "Kadru ordered him to carry her sons, so he flew them high, close to the sun.",
+          "scene": "Garuda flies high toward the blazing sun, Kadru's green and brown serpents riding on his wings."
+        },
+        {
+          "text": "Scorched, the snakes named their price for Vinata’s freedom: the amrita, the nectar of immortality.",
+          "scene": "The scorched serpents cling to Garuda's wings near the sun and name their price: the amrita, the nectar of immortality. Garuda then beats his wings and flies up out of sight into the clouds."
+        }
+      ]
+    },
+    "screen9": {
+      "title": "The Ring of Fire",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Garuda flew up to the heavens, where the gods guarded the amrita.",
+          "scene": "The heavens at night: a dark sky full of twinkling stars above layers of white clouds. Garuda flies in, his wings spread wide."
+        },
+        {
+          "text": "The gods raised their weapons, but one beat of his wings sent them tumbling down through the clouds.",
+          "scene": "Two gods raise their weapons against Garuda, but one beat of his wings sends lines of wind rushing out and the gods tumble down through the clouds."
+        },
+        {
+          "text": "Around the amrita blazed a ring of fire, so Garuda drank whole rivers and poured them over it.",
+          "scene": "A golden pot of amrita sits inside a spinning ring of spikes and flames. Garuda pours a great stream of water from his beak over it, and the ring of fire shrinks and disappears."
+        }
+      ]
+    },
+    "screen10": {
+      "title": "The Wheel of Blades",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Beyond the fire, a wheel of whirling blades spun around the amrita, and two great serpents stood guard.",
+          "scene": "Above the clouds under a starry sky, a grey wheel of sharp blades spins fast around the golden pot of amrita, guarded by two great serpents, one green and one red-brown."
+        },
+        {
+          "text": "Garuda made himself tiny and slipped between the spinning spokes.",
+          "scene": "Garuda flies in from the left at full size, then shrinks to a tiny speck and darts between the spinning spokes of the wheel to reach the pot."
+        },
+        {
+          "text": "He blinded the serpents with dust, seized the amrita and flew away.",
+          "scene": "Clouds of dust puff out from Garuda's wings and settle over the serpents' faces, blinding them. They rear back as tiny Garuda grabs the pot and flies off with it."
+        }
+      ]
+    },
+    "screen11": {
+      "title": "Vishnu's Boon",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "As Garuda flew off with the amrita, Vishnu watched, amazed that he never took a single sip.",
+          "scene": "On a golden sky with pale yellow rays, Vishnu, blue-skinned and crowned, reclines on the coils of the many-headed serpent Shesha beside Lakshmi in a red sari. Garuda hovers nearby in an orange glow, holding the amrita."
+        },
+        {
+          "text": "Pleased, Vishnu granted him immortality without the nectar, and a place on his banner.",
+          "scene": "Vishnu raises his hand, and streams of pink light flow from his palm to Garuda, whose glow flares as he is granted immortality."
+        },
+        {
+          "text": "Garuda bowed with folded hands and vowed to carry Vishnu forever, as his mount.",
+          "scene": "Garuda bows his head to Vishnu with folded hands, wings spread, vowing to carry him as his mount."
+        }
+      ]
+    },
+    "screen12": {
+      "title": "Indra's Thunderbolt",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Indra, king of the gods, hurled his thunderbolt at Garuda to win back the amrita.",
+          "scene": "Under dark storm clouds, Indra, crowned and holding a thunderbolt, rides his white elephant Airavata and hurls a jagged yellow bolt of lightning at Garuda, who stands in a red glow."
+        },
+        {
+          "text": "It could not harm him, but Garuda let fall a single feather to honour Indra's weapon.",
+          "scene": "The lightning cannot harm Garuda. A single red feather drifts from his wing and falls past his feet."
+        },
+        {
+          "text": "Amazed, Indra asked for his friendship, and they made a pact: Garuda would deliver the amrita, and Indra would steal it back.",
+          "scene": "Indra rides closer on Airavata and Garuda bows his head in friendship, as the two agree to a pact."
+        }
+      ]
+    },
+    "screen13": {
+      "title": "Vinata Freed",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "Garuda swooped down with the amrita and set it on a bed of sacred kusha grass before the serpents.",
+          "scene": "On a warm orange evening, Garuda swoops down holding the golden pot of amrita and sets it in a clump of tall green kusha grass. Two cobras, one red and one green, watch from the right, and Vinata waits bowed on the left with small serpents on her back."
+        },
+        {
+          "text": "The bargain was kept, and Vinata was free at last.",
+          "scene": "Garuda flies over to his mother. The serpents on her back vanish and Vinata rises, standing free in her red and gold sari."
+        },
+        {
+          "text": "But while the serpents went off to bathe, Indra swooped down on Airavata and carried the amrita back to the heavens.",
+          "scene": "The two cobras slither away to bathe, and Indra dives down on his white elephant, whose trunk snatches the pot of amrita and carries it off into the sky."
+        }
+      ]
+    },
+    "screen14": {
+      "title": "The Forked Tongues",
+      "kind": "scene",
+      "lines": [
+        {
+          "text": "The serpents slithered back from the river to find the amrita gone.",
+          "scene": "On an orange evening, two cobras, one green and one red, slither back to the bed of tall kusha grass, where only a few white drops of amrita are left on the blades."
+        },
+        {
+          "text": "Desperate for a drop, they licked the kusha grass where the pot had stood.",
+          "scene": "The two cobras lean in over the grass and lick at the sharp blades, their tongues flicking, as the last drops disappear."
+        },
+        {
+          "text": "Its sharp blades split their tongues in two, and ever since, serpents have had forked tongues.",
+          "scene": "Close on the red cobra: it jerks back as the blades cut, and its tongue splits into a fork."
+        }
+      ]
+    },
+    "story3": {
+      "title": "A Promise in the Sky",
+      "kind": "story",
+      "lines": [
+        {
+          "text": "Aruna rose into the sky and became the charioteer of Surya, the Sun, driving his blazing chariot across the heavens every day."
+        },
+        {
+          "text": "Vinata was left alone with her last egg. Remembering her son's warning, she waited patiently for it to hatch in its own time."
+        },
+        {
+          "text": "Long before, the gods and demons had churned the great ocean of milk, searching for the amrita, the nectar of immortality."
+        },
+        {
+          "text": "Many wonders rose out of that churning, and one of them was Uchchaishravas, a shining white horse fit for the king of the gods."
+        }
+      ]
+    },
+    "story11": {
+      "title": "The King of the Gods",
+      "kind": "story",
+      "lines": [
+        {
+          "text": "Word spread quickly through the heavens: a great bird had broken past every guard and carried off the amrita."
+        },
+        {
+          "text": "Indra, king of the gods, was alarmed. If the serpents drank the nectar, they would become immortal, and no one could ever stop them."
+        },
+        {
+          "text": "So Indra mounted Airavata, his white elephant, and gave chase. In a storm of thunder and rain, he caught up with Garuda in the sky."
+        }
+      ]
+    },
+    "story12": {
+      "title": "The Plan",
+      "kind": "story",
+      "lines": [
+        {
+          "text": "Garuda told Indra why he had taken the amrita. He did not want it for himself; he needed it only to buy his mother's freedom."
+        },
+        {
+          "text": "So they agreed: Garuda would set the amrita before the serpents but would not let them drink it, and as soon as he turned away, Indra would take it back."
+        },
+        {
+          "text": "Pleased with his honesty, Indra offered Garuda a boon. Remembering how the serpents had tricked his mother, Garuda asked that they become his food."
+        },
+        {
+          "text": "Indra granted it, and from that day on, Garuda and the serpents have been enemies."
+        }
+      ]
+    },
+    "story14": {
+      "title": "Ever Since",
+      "kind": "story",
+      "lines": [
+        {
+          "text": "The serpents never tasted the amrita. All they were left with was a forked tongue, a reminder of their trickery."
+        },
+        {
+          "text": "Vinata lived free at last, proud of the son who had kept Aruna's promise."
+        },
+        {
+          "text": "Garuda flew on as Vishnu's mount, swift as the wind and bright as fire, and his image was raised on Vishnu's banner."
+        },
+        {
+          "text": "So whenever you see a snake flick its forked tongue, remember the story of Garuda and the amrita."
+        }
+      ]
+    }
+  },
+  "characters": [
+    {
+      "id": "kashyapa",
+      "name": "Kashyapa",
+      "about": "The great sage, husband of Kadru and Vinata, who granted each of his wives a boon of children.",
+      "image": "ui/chars/kashyapa.webp",
+      "alt": "Kashyapa, an old sage with dark skin, a long grey beard and grey hair tied in a topknot, wearing a white shawl with blue diamond patterns, raising one hand and carrying a small brass pot."
+    },
+    {
+      "id": "kadru",
+      "name": "Kadru",
+      "about": "Mother of a thousand serpents, who won a bet by trickery and made her sister Vinata her slave.",
+      "image": "ui/chars/kadru.webp",
+      "alt": "Kadru, a woman in an orange and yellow striped sari with a green patterned blouse, jewellery and a long black braid, holding both arms out."
+    },
+    {
+      "id": "vinata",
+      "name": "Vinata",
+      "about": "Mother of Aruna and Garuda. Tricked into slavery, she was set free by her younger son.",
+      "image": "ui/chars/vinata.webp",
+      "alt": "Vinata standing free, in a red and orange sari with a white blouse, a red veil over her hair and a large nose ring, one hand held out."
+    },
+    {
+      "id": "aruna",
+      "name": "Aruna",
+      "about": "Vinata's first son, who hatched too early and unfinished, and became the charioteer of the Sun.",
+      "image": "ui/chars/aruna.webp",
+      "alt": "Aruna, a young man in a yellow jacket with a red and gold crown and large earrings, one hand raised and holding a small pot. Only his upper body is shown."
+    },
+    {
+      "id": "garuda",
+      "name": "Garuda",
+      "about": "Vinata's second son, a blazing bird-man who won the amrita from the gods to free his mother.",
+      "image": "ui/chars/garuda.webp",
+      "alt": "Garuda, a dark-skinned man with a hooked golden beak, a jewelled crown with a green snake, hands folded, wearing striped orange trousers and a long cream sash, with great red feathered wings spread wide, edged in green."
+    },
+    {
+      "id": "horse",
+      "name": "Uchchaishravas",
+      "about": "The shining white horse born from the churning of the ocean, whose tail began the bet.",
+      "image": "ui/chars/horse.webp",
+      "alt": "Uchchaishravas, a white horse with a patterned black-and-white mane and tail and a red, blue and gold saddle cloth."
+    },
+    {
+      "id": "surya",
+      "name": "Surya",
+      "about": "The Sun, whose blazing chariot Aruna drives across the sky each day.",
+      "image": "ui/chars/surya.webp",
+      "alt": "Surya, the Sun, a golden disc with a calm face with red lips, ringed by a circle of petal-shaped rays."
+    },
+    {
+      "id": "nagas",
+      "name": "The Nagas",
+      "about": "Kadru's serpent sons, who demanded the amrita and were left with forked tongues.",
+      "image": "ui/chars/nagas.webp",
+      "alt": "One of the Nagas, a dark red cobra rearing up with its hood spread, gold chevron patterns on its throat, yellow eyes and a thin tongue."
+    },
+    {
+      "id": "vishnu",
+      "name": "Vishnu",
+      "about": "The preserver, resting on the serpent Shesha with Lakshmi, who made Garuda immortal and his mount.",
+      "image": "ui/chars/vishnu.webp",
+      "alt": "Vishnu, with blue skin, a tall golden crown and four arms holding a mace and a conch, reclining on the coils of the grey serpent Shesha beside Lakshmi in a red sari."
+    },
+    {
+      "id": "indra",
+      "name": "Indra",
+      "about": "King of the gods, riding his white elephant Airavata, who struck Garuda with his thunderbolt and became his friend.",
+      "image": "ui/chars/indra.webp",
+      "alt": "Indra, crowned in gold and holding a golden thunderbolt and trident, riding his white elephant Airavata, which wears a red and green patterned cloth."
+    }
+  ]
+}
