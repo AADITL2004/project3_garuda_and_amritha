@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · Vishnu's Boon</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(../fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --sky: #dd960e;
+    --cream: #fff7e6;
+    --red: #9b2a2a;
+    --font-display: "Yatra One", "Georgia", serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sky); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--sky); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Story card: the red panel and zigzag border from the title card */
+  .card {
+    position: fixed; z-index: 5; box-sizing: border-box;
+    width: min(500px, calc(100vw - 32px));
+    border: 30px solid transparent;
+    border-image: url(../pro/card.webp) 175 fill / 30px round;
+    padding: 6px 10px 8px;
+    color: var(--cream); font-size: clamp(18px, 2.1vw, 28px); line-height: 1.35;
+    text-align: center; text-wrap: balance;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+  }
+  .card p { margin: 0; }
+
+  .controls {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--cream); box-sizing: border-box;
+    background: var(--red); color: var(--cream); cursor: pointer; display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+  }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 46px; height: 46px; }
+  .veil { position: fixed; inset: 0; z-index: 9; background: #100e56; opacity: 0; pointer-events: none; }
+  .hint {
+    position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none;
+    background: var(--red); color: var(--cream); border: 3px solid var(--cream); border-radius: 999px;
+    padding: 6px 16px 8px; font-size: clamp(16px, 1.6vw, 22px); white-space: nowrap; opacity: 0;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.3));
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Hand-drawn story card and buttons: the card keeps its drawn shape; the text shrinks to fit inside it */
+  .card { aspect-ratio: 5 / 2; height: auto; border: 0; border-image: none; padding: calc(min(500px, 100vw - 32px) * .07) calc(min(500px, 100vw - 32px) * .08);
+    background: url(../ui/card.webp) center / 100% 100% no-repeat; display: grid; place-items: center; font-size: 26px; }
+  .card { overflow: hidden; min-height: 0; }
+  .card p { width: 100%; }
+  .btn { border: 0; background: var(--red) url(../ui/next.webp) center / 100% 100% no-repeat; }
+  .btn svg { display: none; }
+  #prev { background-image: url(../ui/prev.webp); }
+  .btn.home { background-image: url(../ui/home.webp); }
+</style>
+<link rel="stylesheet" href="mobile.css">
+<script src="mobile.js"></script>
+</head>
+<body>
+<main class="viewport">
+  <h1 class="visually-hidden">Vishnu's Boon</h1>
+  <canvas class="scene" id="scene" role="img" aria-label="Scene"></canvas>
+</main>
+
+<div class="card" id="card" aria-live="polite"><p id="text"></p></div>
+<script>
+// shrink the story text until it fits inside the drawn card
+(function () {
+  const card = document.getElementById('card'), text = document.getElementById('text');
+  if (!card || !text) return;
+  function fit() {
+    const cs = getComputedStyle(card);
+    const room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.min(28, Math.max(16, innerWidth * .021));
+    text.style.fontSize = size + 'px';
+    while (size > 11 && text.scrollHeight > room) { size -= 1; text.style.fontSize = size + 'px'; }
+  }
+  new MutationObserver(fit).observe(text, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
+</script>
+
+<a class="btn home" href="home.html" aria-label="Back to the home page">
+  <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg>
+</a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <span class="count" id="count" aria-hidden="true">1 / 3</span>
+  <button class="btn" id="next" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+<div class="veil" id="veil"></div>
+
+<script src="../story-data.js"></script>
+<script src="../vendor/gsap.min.js"></script>
+<script>
+const META = {"vishnu": {"x": 192, "y": 780, "w": 2046, "h": 1478}, "hood": {"x": 185, "y": 165, "w": 1602, "h": 1497, "px": 660.6326466916355, "py": 1652.0}, "cloudF": {"x": -220, "y": 2004, "w": 4121, "h": 460}, "cloudM": {"x": -220, "y": 1702, "w": 4536, "h": 762}, "cloudB": {"x": -220, "y": 1533, "w": 4536, "h": 931}, "garuda": {"x": 2141, "y": 51, "w": 1783, "h": 1656}, "glow": {"x": 2141, "y": 51, "w": 1783, "h": 1656}, "rays": {"x": -2984.0, "y": -2492.0, "w": 7400.0, "h": 7400.0, "cx": 716, "cy": 1208}, "spark": {"x": 845, "y": 1447, "w": 119, "h": 126}, "beam": {"x": 867, "y": 446, "w": 1548, "h": 1144}, "body": {"x": 2454, "y": 186, "w": 1432, "h": 1342}, "wingA": {"x": 2861, "y": 421, "w": 980, "h": 982, "rx": 304.1549738390095, "ry": 117.2046908141125, "sign": -1}, "wingB": {"x": 2143, "y": 382, "w": 972, "h": 880, "rx": 916.4467452375084, "ry": 158.45392566778708, "sign": 1}};
+const W = 4096, H = 2304;
+const PREV_PAGE = 'screen10.html', NEXT_PAGE = 'story11.html';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+const SKY = '#dd960e';
+const RAYS = { x: META.rays.cx, y: META.rays.cy };      // where the rays meet, behind Vishnu's head
+const HOOD = { x: META.hood.px, y: META.hood.py };      // the bottom of the serpent hood, hidden behind Vishnu and the coils
+const GARUDA = { x: 3110, y: 860 };                    // the middle of Garuda's body
+
+/* Each line: camera centre (x, y) and zoom (1 = full height), plus a patch for the card.
+   card.y is where the card's top sits; with b: true it is where the card's bottom sits */
+// each line's words and scene description arrive from data/story.json (see story-data.js)
+const LINES = [
+  { cam: { x: 2048, y: 1220, z: 1.15 }, card: { x: 3150, y: 2250, b: true } },
+  { cam: { x: 1750, y: 1220, z: 1.15 }, card: { x: 2750, y: 2250, b: true } },
+  { cam: { x: 2120, y: 1220, z: 1.15 }, card: { x: 3150, y: 2250, b: true } },
+];
+portraitLines(LINES);
+const WIDE = { x: 2048, y: 1152, z: 1 };
+portraitCam(WIDE);
+
+/* ---- Scene ---- */
+const images = [];
+function sprite(name, origin = [0.5, 0.5], group = null, dir = 's11', m = META[name]) {
+  const im = new Image();
+  im.src = `../${dir}/${name}.webp`; im.decoding = 'async'; images.push(im);
+  return { name, im, m, group, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, ox: m.w * origin[0], oy: m.h * origin[1] };
+}
+const grp = (px, py) => ({ x: 0, y: 0, bob: 0, rot: 0, scale: 1, px, py });
+const at = (m, x, y) => [(x - m.x) / m.w, (y - m.y) / m.h];
+const P = { rays: grp(RAYS.x, RAYS.y), clouds: grp(2048, H), shesha: grp(1200, 2250), garuda: grp(GARUDA.x, GARUDA.y) };
+// the rays turn about the point where they meet (the fan is drawn out past the canvas so no cut ends show)
+const rays = sprite('rays', at(META.rays, RAYS.x, RAYS.y), P.rays);
+const cloudB = sprite('cloudB', [.5, 1], P.clouds), cloudM = sprite('cloudM', [.5, 1], P.clouds), cloudF = sprite('cloudF', [.5, 1], P.clouds);
+// the serpent's hood sways about its hidden bottom edge; Vishnu and Lakshmi on the coils sit in front of it
+const hood = sprite('hood', at(META.hood, HOOD.x, HOOD.y), P.shesha);
+const vishnu = sprite('vishnu', [.5, .5], P.shesha);
+// Garuda and his glow
+// Garuda's glow sits behind him; a second copy of it lies behind that,
+// and only flares up at the big moments
+const glow = sprite('glow', at(META.glow, GARUDA.x, GARUDA.y + 20), P.garuda);
+const flare = sprite('glow', at(META.glow, GARUDA.x, GARUDA.y + 20), P.garuda);
+flare.opacity = 0;
+// his body and wings are the separate layers from screen 8, so the wings can flap; they hinge at the shoulder
+const wingA = sprite('wingA', [META.wingA.rx / META.wingA.w, META.wingA.ry / META.wingA.h], P.garuda);
+const wingB = sprite('wingB', [META.wingB.rx / META.wingB.w, META.wingB.ry / META.wingB.h], P.garuda);
+const garuda = sprite('body', [.5, .5], P.garuda);
+// the pink light of the boon: a spark in Vishnu's palm, and beams that stream from it to Garuda
+const spark = sprite('spark', [.5, .5]);
+const beam = sprite('beam', [.5, .5]);
+const BEAM = { from: META.beam.x, to: META.beam.x + META.beam.w };
+beam.clip = [BEAM.from - 200, BEAM.from - 200];
+spark.opacity = 0;
+const ORDER = [rays, flare, glow, wingA, wingB, garuda, cloudB, cloudM, cloudF, hood, vishnu, beam, spark];
+
+const cam = { ...WIDE };
+let view = { s: 1, tx: 0, ty: 0 }, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+}
+function viewFor(c) { return mobileView(c, W, H); }
+function camera() { view = viewFor(cam); }
+const fade = { opacity: 0 };
+// the pink light is shown only between clip[0] and clip[1], with soft, feathered ends, so it streams out of Vishnu's hand
+const soft = document.createElement('canvas'), sctx = soft.getContext('2d');
+function feather(p) {
+  const m = p.m, q = .5;
+  soft.width = Math.round(m.w * q); soft.height = Math.round(m.h * q);
+  sctx.globalCompositeOperation = 'source-over';
+  sctx.drawImage(p.im, 0, 0, soft.width, soft.height);
+  const a = (p.clip[0] - m.x) * q, b = (p.clip[1] - m.x) * q, f = 160 * q;
+  const g = sctx.createLinearGradient(a - f, 0, b + f, 0), w = (b - a) + 2 * f;
+  const st = (x) => Math.min(1, Math.max(0, (x - (a - f)) / w));
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(st(a + f), 'rgba(0,0,0,1)');
+  g.addColorStop(st(b - f), 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  if (b - a < 2 * f) { g.addColorStop(.5, 'rgba(0,0,0,' + Math.max(0, (b - a) / (2 * f)) + ')'); }
+  sctx.globalCompositeOperation = 'destination-in'; sctx.fillStyle = g; sctx.fillRect(0, 0, soft.width, soft.height);
+  return soft;
+}
+const D2R = Math.PI / 180;
+function draw() {
+  camera();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = view.s * dpr;
+  for (const p of ORDER) {
+    if (!p.im.complete || !p.im.naturalWidth || p.opacity <= 0.001) continue;
+    if (p.clip && p.clip[1] - p.clip[0] < 1) continue;
+    const m = p.m, g = p.group;
+    ctx.setTransform(k, 0, 0, k, view.tx * dpr, view.ty * dpr);
+    if (g) {
+      ctx.translate(g.px + g.x, g.py + g.y + g.bob);
+      if (g.rot) ctx.rotate(g.rot * D2R);
+      if (g.scale !== 1) ctx.scale(g.scale, g.scale);
+      ctx.translate(-g.px, -g.py);
+    }
+    const f = p.follow;
+    if (f) {   // move with the sprite it follows, so the dust stays on the serpent's face as it recoils
+      const fg = f.group;
+      if (fg) { ctx.translate(fg.px + fg.x, fg.py + fg.y + fg.bob); ctx.translate(-fg.px, -fg.py); }
+      ctx.translate(f.m.x + f.ox + f.x, f.m.y + f.oy + f.y);
+      if (f.rotation) ctx.rotate(f.rotation * D2R);
+      if (f.scaleX !== 1 || f.scaleY !== 1) ctx.scale(f.scaleX, f.scaleY);
+      ctx.translate(-(f.m.x + f.ox), -(f.m.y + f.oy));
+    }
+    ctx.globalAlpha = fade.opacity * p.opacity * (g && g.opacity != null ? g.opacity : 1);
+    ctx.translate(m.x + p.ox + p.x, m.y + p.oy + p.y);
+    if (p.rotation) ctx.rotate(p.rotation * D2R);
+    if (p.scaleX !== 1 || p.scaleY !== 1) ctx.scale(p.scaleX, p.scaleY);
+    ctx.drawImage(p.clip ? feather(p) : p.im, -p.ox, -p.oy, m.w, m.h);
+  }
+}
+resize(); addEventListener('resize', () => { resize(); if (index >= 0) placeCard(LINES[index]); });
+gsap.ticker.add(draw);
+
+/* ---- Story card ---- */
+const card = document.getElementById('card'), text = document.getElementById('text');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), count = document.getElementById('count');
+function placeCard(line) {
+  card.style.left = card.style.right = card.style.top = card.style.width = '';
+  if (innerWidth < 700) { card.style.left = '16px'; card.style.right = '16px'; card.style.width = 'auto'; card.style.top = '84px'; return; }
+  const v = viewFor(line.cam), cw = card.offsetWidth, ch = card.offsetHeight;
+  const left = Math.min(innerWidth - cw - 16, Math.max(16, line.card.x * v.s + v.tx - cw / 2));
+  const y = line.card.y * v.s + v.ty - (line.card.b ? ch : 0);
+  const top = Math.min(innerHeight - ch - 96, Math.max(76, y));
+  card.style.left = left + 'px'; card.style.top = top + 'px';
+}
+function go(url) {
+  if (!url) return;
+  if (reduce) { location.href = url; return; }
+  gsap.to('#veil', { opacity: 1, duration: .35, ease: 'power1.in', onComplete: () => { location.href = url; } });
+}
+let index = -1, busy = false;
+function show(i, first = false) {
+  if (busy) return;
+  if (i < 0) return go(PREV_PAGE);
+  if (i >= LINES.length) return go(NEXT_PAGE);
+  busy = true;
+  const line = LINES[i], dir = i > index ? 1 : -1, from = index; index = i;
+  prevBtn.disabled = i === 0 && !PREV_PAGE; nextBtn.disabled = i === LINES.length - 1 && !NEXT_PAGE;
+  count.textContent = `${i + 1} / ${LINES.length}`;
+  const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+  if (!first && !reduce) tl.to(card, { y: -innerHeight, rotation: -4 * dir, duration: .3, ease: 'power2.in' });
+  tl.add(() => { text.textContent = line.text; placeCard(line); });
+  tl.to(cam, { ...line.cam, duration: reduce ? 0.01 : 1.4, ease: 'power2.inOut' }, '<');
+  if (reduce) tl.set(card, { y: 0, rotation: 0 });
+  else tl.fromTo(card, { y: -innerHeight, rotation: 5 },
+    { y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(0.6, 0.55)', transformOrigin: '50% 0%' }, '-=0.6');
+  // each line puts the scene in its own state; moving forward plays the moment, going back resets it
+  if (i === 0) { if (from < 0) flyIn(); else settle(); }
+  if (i === 1) { settle(); boon(); }
+  if (i === 2) { settle(); bow(); }
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (index < 0) return;
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+addEventListener('pageshow', () => gsap.set('#veil', { opacity: 0 }));
+gsap.set(card, { y: -innerHeight });
+
+/* ---- Moments on each line ---- */
+const sine = 'sine.inOut';
+const OFF = { x: 2300, y: -350 };   // off the right edge, where Garuda flies in from
+let moment = null;
+function reset() {
+  moment && moment.kill(); moment = null;
+  gsap.killTweensOf(P.garuda, 'x,y,rot,scale');
+  gsap.killTweensOf(flare);
+  Object.assign(flare, { scaleX: 1, scaleY: 1, opacity: 0 });
+  // the pink light only shines on line 2; elsewhere it fades away
+  gsap.killTweensOf([beam, spark, beam.clip]);
+  gsap.to([beam, spark], { opacity: 0, duration: reduce ? 0 : .5, onComplete: () => {
+    beam.clip[0] = beam.clip[1] = BEAM.from - 200; beam.opacity = 1; } });
+}
+// he's in his place, hovering before Vishnu
+function settle() {
+  reset();
+  gsap.to(P.garuda, { x: 0, y: 0, rot: 0, scale: 1, duration: reduce ? 0 : .6, ease: 'power2.out' });
+}
+// line 1: Garuda sweeps in from the right with his glow
+function flyIn() {
+  reset();
+  if (reduce) { Object.assign(P.garuda, { x: 0, y: 0, rot: 0 }); return; }
+  Object.assign(P.garuda, { ...OFF, rot: 8 });
+  moment = gsap.timeline({ delay: .5 })
+    .to(P.garuda, { x: 0, y: 0, duration: 1.8, ease: 'power3.out' })
+    .to(P.garuda, { rot: 0, duration: 1.4, ease: 'elastic.out(0.8, 0.5)' }, .6);
+}
+// line 2: the boon: a spark kindles in Vishnu's palm, pink light streams from it to Garuda, and his glow flares up
+function boon() {
+  gsap.killTweensOf([beam, spark, beam.clip]);
+  beam.opacity = 1; beam.clip[0] = BEAM.from - 200; beam.clip[1] = BEAM.from - 200;
+  if (reduce) { spark.opacity = 1; beam.clip[1] = BEAM.to + 200; return; }
+  moment = gsap.timeline({ delay: 1 })
+    .fromTo(spark, { opacity: 0, scaleX: .2, scaleY: .2 }, { opacity: 1, scaleX: 1, scaleY: 1, duration: .5, ease: 'back.out(3)' })
+    .to(beam.clip, { 1: BEAM.to + 200, duration: .9, ease: 'power2.in' }, '+=.15')
+    .to(flare, { scaleX: 1.35, scaleY: 1.35, opacity: .9, duration: .7, ease: 'back.out(2)' }, '-=.1')
+    .to(flare, { scaleX: 1, scaleY: 1, opacity: 0, duration: 1.6, ease: 'power2.inOut' }, '+=.5')
+    // then the light keeps shimmering while the line is up
+    .add(() => {
+      gsap.fromTo(beam, { opacity: 1 }, { opacity: .7, duration: .8, ease: sine, yoyo: true, repeat: -1 });
+      gsap.fromTo(spark, { scaleX: 1, scaleY: 1 }, { scaleX: 1.2, scaleY: 1.2, duration: .6, ease: sine, yoyo: true, repeat: -1 });
+    });
+}
+// line 3: he bows low to Vishnu with folded hands, holds, then rises
+function bow() {
+  if (reduce) return;
+  moment = gsap.timeline({ delay: 1.1 })
+    .to(P.garuda, { rot: -11, y: 70, duration: .8, ease: 'power2.inOut' })
+    .to(P.garuda, { rot: 0, y: 0, duration: 1, ease: 'power2.inOut' }, '+=.9');
+}
+
+/* ---- Puppet-theatre entrance: the rays swing in on strings, the clouds spring up, the serpent and Vishnu drop in ---- */
+function intro() {
+  gsap.to(fade, { opacity: 1, duration: reduce ? 0 : .5 });
+  Object.assign(P.garuda, { ...OFF });
+  if (reduce) { show(0, true); return; }
+  P.rays.y = -2600; P.clouds.y = 1300; P.shesha.y = -2600;
+  ambient();
+  const tl = gsap.timeline({ onComplete: () => show(0, true) }); tl.timeScale(1.5); // a quicker entrance
+  tl.to(P.rays, { y: 0, duration: 1.7, ease: 'elastic.out(0.6, 0.55)' }, 0);
+  tl.to(P.clouds, { y: 0, duration: 1.5, ease: 'elastic.out(0.55, 0.6)' }, .4)
+    .fromTo(P.clouds, { rot: .8 }, { rot: 0, duration: 1.6, ease: 'elastic.out(0.6, 0.5)' }, .4);
+  tl.to(P.shesha, { y: 0, duration: 1.5, ease: 'back.out(1.4)' }, .8)
+    .fromTo(P.shesha, { rot: -2 }, { rot: 0, duration: 1.6, ease: 'elastic.out(0.7, 0.45)' }, .8);
+  tl.to({}, { duration: 0.3 });
+}
+// the drawings decode while the story's words are fetched; the scene starts once both are ready
+(async () => {
+  try {
+    const drawings = Promise.race([
+      Promise.all(images.map(i => i.decode().catch(() => {}))),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    const [page] = await Promise.all([storyPage('screen11'), drawings]);
+    fillLines(LINES, page);
+    requestAnimationFrame(intro);
+  } catch (err) {
+    storyFailed(err);
+  }
+})();
+
+/* ---- Ambient life ---- */
+function ambient() {
+  if (reduce) return;
+  // the serpent's heads sway gently left and right, never far enough to show where the hood is cut off
+  gsap.fromTo(hood, { rotation: -1.6 }, { rotation: 1.6, duration: 2.6, ease: sine, yoyo: true, repeat: -1 });
+  // Vishnu and Lakshmi on the coils bob gently
+  gsap.fromTo(P.shesha, { bob: -6 }, { bob: 6, duration: 2.2, ease: sine, yoyo: true, repeat: -1 });
+  // Garuda hovers, and his glow breathes
+  gsap.fromTo(P.garuda, { bob: -18 }, { bob: 14, duration: 1.9, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(glow, { opacity: 1, scaleX: 1, scaleY: 1 }, { opacity: .82, scaleX: 1.03, scaleY: 1.03, duration: 1.4, ease: sine, yoyo: true, repeat: -1 });
+  // his wings beat slowly as he hovers (each wing lifts on its own side)
+  const a = META.wingA.sign, b = META.wingB.sign, d = .6;
+  gsap.timeline({ repeat: -1 })
+    .fromTo(wingA, { rotation: 8 * a }, { rotation: -4 * a, duration: d, ease: sine }, 0)
+    .fromTo(wingB, { rotation: 8 * b }, { rotation: -4 * b, duration: d, ease: sine }, 0)
+    .to(wingA, { rotation: 8 * a, duration: d, ease: sine }, d)
+    .to(wingB, { rotation: 8 * b, duration: d, ease: sine }, d);
+  // the clouds drift
+  gsap.fromTo(cloudB, { x: -40 }, { x: 40, duration: 9, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(cloudM, { x: 30 }, { x: -30, duration: 7, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(cloudF, { x: -25 }, { x: 25, duration: 8, ease: sine, yoyo: true, repeat: -1 });
+}
+</script>
+</body>
+</html>

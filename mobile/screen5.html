@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · The Bet</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(../fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --sky: #06073f;
+    --cream: #fff7e6;
+    --red: #9b2a2a;
+    --font-display: "Yatra One", "Georgia", serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sky); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--sky); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Story card: the red panel and zigzag border from the title card */
+  .card {
+    position: fixed; z-index: 5; box-sizing: border-box;
+    width: min(500px, calc(100vw - 32px));
+    border: 30px solid transparent;
+    border-image: url(../pro/card.webp) 175 fill / 30px round;
+    padding: 6px 10px 8px;
+    color: var(--cream); font-size: clamp(18px, 2.1vw, 28px); line-height: 1.35;
+    text-align: center; text-wrap: balance;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+  }
+  .card p { margin: 0; }
+
+  .controls {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--cream); box-sizing: border-box;
+    background: var(--red); color: var(--cream); cursor: pointer; display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+  }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 46px; height: 46px; }
+  .veil { position: fixed; inset: 0; z-index: 9; background: #100e56; opacity: 0; pointer-events: none; }
+  .hint {
+    position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none;
+    background: var(--red); color: var(--cream); border: 3px solid var(--cream); border-radius: 999px;
+    padding: 6px 16px 8px; font-size: clamp(16px, 1.6vw, 22px); white-space: nowrap; opacity: 0;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.3));
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Hand-drawn story card and buttons: the card keeps its drawn shape; the text shrinks to fit inside it */
+  .card { aspect-ratio: 5 / 2; height: auto; border: 0; border-image: none; padding: calc(min(500px, 100vw - 32px) * .07) calc(min(500px, 100vw - 32px) * .08);
+    background: url(../ui/card.webp) center / 100% 100% no-repeat; display: grid; place-items: center; font-size: 26px; }
+  .card { overflow: hidden; min-height: 0; }
+  .card p { width: 100%; }
+  .btn { border: 0; background: var(--red) url(../ui/next.webp) center / 100% 100% no-repeat; }
+  .btn svg { display: none; }
+  #prev { background-image: url(../ui/prev.webp); }
+  .btn.home { background-image: url(../ui/home.webp); }
+</style>
+<style>
+  /* the mudra camera: an invitation card, then a small camera window in the bottom-left corner */
+  .mudra-ask, .mudra-panel { position: fixed; z-index: 9; font-family: "Yatra One", Georgia, serif; color: #fff7e6;
+    background: #9b2a2a; border: 3px solid #fff7e6; outline: 6px solid #9b2a2a; box-shadow: 0 14px 40px rgba(0,0,0,.45);
+    opacity: 0; transform: translateY(24px); transition: opacity .35s, transform .45s cubic-bezier(.3,1.6,.5,1); }
+  .mudra-ask.on, .mudra-panel.on { opacity: 1; transform: none; }
+  .mudra-ask { left: 0; right: 0; margin: 0 auto; bottom: 120px; width: min(440px, calc(100% - 48px)); box-sizing: border-box;
+    padding: 18px 20px 14px; text-align: center; font-size: 19px; line-height: 1.35; border-radius: 6px; }
+  .mudra-ask p { margin: 0 0 14px; }
+  .mudra-ask .mudra-small { font-size: 13px; opacity: .8; margin: 12px 0 0; }
+  .mudra-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .mudra-ask button, .mudra-skip { font: inherit; font-size: 17px; cursor: pointer; border-radius: 999px; padding: 7px 18px 8px;
+    border: 2px solid #fff7e6; background: #fff7e6; color: #7a1d1d; }
+  .mudra-ask .mudra-no, .mudra-skip { background: transparent; color: #fff7e6; }
+  .mudra-ask button:focus-visible, .mudra-skip:focus-visible { outline: 3px solid #f8e25a; outline-offset: 2px; }
+  .mudra-panel { left: 20px; bottom: 20px; width: 250px; padding: 10px; border-radius: 6px; }
+  .mudra-cam { position: relative; aspect-ratio: 4 / 3; background: #1a0f2e; border-radius: 3px; overflow: hidden; }
+  .mudra-cam video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+  .mudra-msg { position: absolute; inset: auto 0 0 0; padding: 6px 8px; font-size: 14px; text-align: center; background: rgba(26,15,46,.75); }
+  .mudra-msg[hidden] { display: none; }
+  .mudra-steps { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; gap: 8px; }
+  .mudra-steps li { --p: 0; position: relative; display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center;
+    font-size: 14px; line-height: 1.25; opacity: .5; transition: opacity .3s; }
+  .mudra-steps li.now, .mudra-steps li.done { opacity: 1; }
+  .mudra-steps img { width: 52px; height: 52px; object-fit: cover; border-radius: 50%; border: 2px solid #fff7e6; background: #fff7e6; }
+  .mudra-steps b { display: inline-block; width: 1.3em; color: #f8e25a; }
+  .mudra-steps em { position: absolute; left: 0; bottom: -3px; height: 3px; width: calc(var(--p) * 100%); background: #f8e25a; border-radius: 2px; }
+  .mudra-steps li.done span::after { content: " ✓"; color: #f8e25a; }
+  .mudra-skip { font-size: 14px; padding: 4px 14px 5px; display: block; margin-left: auto; }
+  @media (max-width: 600px) { .mudra-ask { font-size: 16px; bottom: 96px; } .mudra-ask button { font-size: 15px; } .mudra-panel { width: 190px; left: 12px; bottom: 12px; } .mudra-steps li { font-size: 12px; grid-template-columns: 40px 1fr; } .mudra-steps img { width: 40px; height: 40px; } }
+  @media (prefers-reduced-motion: reduce) { .mudra-ask, .mudra-panel { transition: opacity .2s; transform: none; } }
+</style>
+<link rel="stylesheet" href="mobile.css">
+<script src="mobile.js"></script>
+</head>
+<body>
+<main class="viewport">
+  <h1 class="visually-hidden">The Bet</h1>
+  <canvas class="scene" id="scene" role="img" aria-label="Scene"></canvas>
+</main>
+
+<div class="card" id="card" aria-live="polite"><p id="text"></p></div>
+<script>
+// shrink the story text until it fits inside the drawn card
+(function () {
+  const card = document.getElementById('card'), text = document.getElementById('text');
+  if (!card || !text) return;
+  function fit() {
+    const cs = getComputedStyle(card);
+    const room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.min(28, Math.max(16, innerWidth * .021));
+    text.style.fontSize = size + 'px';
+    while (size > 11 && text.scrollHeight > room) { size -= 1; text.style.fontSize = size + 'px'; }
+  }
+  new MutationObserver(fit).observe(text, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
+</script>
+
+<a class="btn home" href="home.html" aria-label="Back to the home page">
+  <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg>
+</a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <span class="count" id="count" aria-hidden="true">1 / 3</span>
+  <button class="btn" id="next" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+<div class="veil" id="veil"></div>
+
+<script src="../story-data.js"></script>
+<script src="../vendor/gsap.min.js"></script>
+<script>
+const META = {"disc": {"x": 337, "y": 234, "w": 1178, "h": 1117}, "ring": {"x": 375, "y": 271, "w": 1028, "h": 1028}, "face": {"x": 622, "y": 651, "w": 528, "h": 330}, "hillB": {"x": 0, "y": 1056, "w": 4096, "h": 1248}, "hillM": {"x": 0, "y": 1417, "w": 4096, "h": 887}, "hillF": {"x": 0, "y": 1981, "w": 4096, "h": 323}, "horse": {"x": 2647, "y": 810, "w": 1159, "h": 1028}, "shine": {"x": 2380, "y": 652, "w": 988, "h": 1182}, "kadru": {"x": 932, "y": 721, "w": 1016, "h": 1403}, "sn1": {"x": 343, "y": 1812, "w": 541, "h": 302, "d": 1}, "sn2": {"x": 780, "y": 1996, "w": 660, "h": 214, "d": 1}, "sn3": {"x": 1518, "y": 1838, "w": 512, "h": 186, "d": -1}, "sn4": {"x": 1383, "y": 2138, "w": 658, "h": 112, "d": -1}, "sn5": {"x": 260, "y": 1669, "w": 559, "h": 238, "d": 1}, "sn6": {"x": 1914, "y": 1751, "w": 471, "h": 146, "d": 1}, "sn7": {"x": 1481, "y": 1626, "w": 457, "h": 133, "d": -1}, "star1": {"x": 30, "y": 19, "w": 94, "h": 94}, "star2": {"x": 2314, "y": 26, "w": 91, "h": 87}, "star3": {"x": 3736, "y": 57, "w": 85, "h": 92}, "star4": {"x": 1346, "y": 70, "w": 77, "h": 91}, "star5": {"x": 703, "y": 84, "w": 88, "h": 92}, "star6": {"x": 1696, "y": 309, "w": 102, "h": 93}, "star7": {"x": 2628, "y": 339, "w": 90, "h": 90}, "star8": {"x": 207, "y": 371, "w": 90, "h": 92}, "star9": {"x": 3264, "y": 508, "w": 100, "h": 86}, "star10": {"x": 3826, "y": 543, "w": 79, "h": 80}, "star11": {"x": 1647, "y": 669, "w": 79, "h": 94}, "star12": {"x": 2125, "y": 824, "w": 94, "h": 82}, "star13": {"x": 3644, "y": 899, "w": 93, "h": 84}, "star14": {"x": 43, "y": 981, "w": 93, "h": 83}, "star15": {"x": 1578, "y": 1057, "w": 93, "h": 90}, "star16": {"x": 3239, "y": 1107, "w": 93, "h": 87}, "star17": {"x": 3903, "y": 1153, "w": 115, "h": 86}, "star18": {"x": 338, "y": 1245, "w": 117, "h": 96}, "ray1": {"x": 140, "y": 0, "w": 466, "h": 342, "r0": 552.8299919505091, "r1": 1083.6207823773038, "a": -128.23121795283802}, "ray2": {"x": 442, "y": 0, "w": 262, "h": 271, "r0": 564.3846206267496, "r1": 901.8652892755103, "a": -114.53020055468413}, "ray3": {"x": 643, "y": 0, "w": 180, "h": 247, "r0": 553.5070008590677, "r1": 822.0468356486751, "a": -102.8480236250105}, "ray4": {"x": 825, "y": 0, "w": 100, "h": 239, "r0": 549.1101893062994, "r1": 787.3664966202207, "a": -91.3105157197609}, "ray5": {"x": 959, "y": 0, "w": 144, "h": 262, "r0": 537.2010796712904, "r1": 812.8628420588556, "a": -78.37541425525207}, "ray6": {"x": 1081, "y": 0, "w": 198, "h": 308, "r0": 533.376039956802, "r1": 874.7691123948078, "a": -66.09290187908863}, "ray7": {"x": 1187, "y": 0, "w": 395, "h": 365, "r0": 536.0457070064082, "r1": 1045.1435308128737, "a": -52.27697632230613}, "ray8": {"x": 1297, "y": 0, "w": 761, "h": 437, "r0": 558.8962336605964, "r1": 1403.9661676835378, "a": -37.77861141256582}, "ray9": {"x": 1357, "y": 0, "w": 1127, "h": 545, "r0": 551.0326669082333, "r1": 1775.0180280774616, "a": -28.649385417928666}, "ray10": {"x": 1409, "y": 0, "w": 2106, "h": 653, "r0": 550.9210469749727, "r1": 2735.4579141343047, "a": -18.744684380050277}, "ray11": {"x": 0, "y": 106, "w": 484, "h": 360, "r0": 549.7353908927457, "r1": 1116.2195124615946, "a": -143.58804947876902}, "ray12": {"x": 1420, "y": 181, "w": 2676, "h": 652, "r0": 533.3385416412356, "r1": 3261.84564319037, "a": -8.968242915309098}, "ray13": {"x": 0, "y": 365, "w": 389, "h": 205, "r0": 567.0811229445043, "r1": 981.9419534779029, "a": -156.09625488281236}, "ray14": {"x": 0, "y": 559, "w": 369, "h": 174, "r0": 534.2527491740216, "r1": 915.8171214822313, "a": -169.19122837306452}, "ray15": {"x": 0, "y": 739, "w": 331, "h": 131, "r0": 561.003565051061, "r1": 892.7737675357627, "a": 178.57056970202623}, "ray16": {"x": 1420, "y": 869, "w": 2676, "h": 507, "r0": 554.9495472563249, "r1": 3258.7562044436527, "a": 9.836423051346921}, "ray17": {"x": 0, "y": 880, "w": 345, "h": 222, "r0": 563.7242233574854, "r1": 942.4913792709194, "a": 164.8098839402871}, "ray18": {"x": 0, "y": 991, "w": 408, "h": 310, "r0": 540.270302718926, "r1": 1025.8971683360862, "a": 153.32142738242985}, "ray19": {"x": 1369, "y": 1003, "w": 2727, "h": 1007, "r0": 551.9202840990716, "r1": 3430.2822041342315, "a": 21.366245437445986}, "ray20": {"x": 0, "y": 1118, "w": 501, "h": 420, "r0": 540.8974024711156, "r1": 1163.1083354528932, "a": 140.1341105563349}, "ray21": {"x": 1311, "y": 1157, "w": 639, "h": 381, "r0": 583.4123755972271, "r1": 1296.0513107126585, "a": 38.81818041310639}, "ray22": {"x": 1198, "y": 1220, "w": 347, "h": 318, "r0": 554.6467344175029, "r1": 994.439037849983, "a": 52.008024652654456}, "ray23": {"x": 256, "y": 1227, "w": 336, "h": 311, "r0": 555.0441423886932, "r1": 978.2044776016925, "a": 126.36605980112732}, "ray24": {"x": 513, "y": 1269, "w": 210, "h": 269, "r0": 535.9337645642416, "r1": 836.2924129752703, "a": 112.60870282839895}, "ray25": {"x": 1055, "y": 1273, "w": 225, "h": 265, "r0": 534.083326832059, "r1": 843.9603071235044, "a": 66.76943128505793}, "ray26": {"x": 703, "y": 1295, "w": 151, "h": 243, "r0": 520.4997598462462, "r1": 772.2408950580124, "a": 99.53624581897978}, "ray27": {"x": 883, "y": 1310, "w": 156, "h": 228, "r0": 530.6345258273344, "r1": 764.0785299954449, "a": 83.81080375248808}, "_moon": {"x": 889.0, "y": 785.0}, "glow": {"x": 1904, "y": 1334, "w": 293, "h": 333}};
+const W = 4096, H = 2304;
+const PREV_PAGE = 'screen4.html', NEXT_PAGE = 'screen6.html';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+const SKY = '#06073f', LIGHT = '#f8e25a';
+const MOON = { x: META._moon.x, y: META._moon.y };
+const RAY_REACH = 3700;                            // every ray is drawn out to this radius so no cut end shows as it turns
+
+/* Each line: camera centre (x, y) and zoom (1 = full height), plus a patch for the card.
+   card.y is where the card's top sits; with b: true it is where the card's bottom sits */
+// each line's words and scene description arrive from data/story.json (see story-data.js)
+const LINES = [
+  { cam: { x: 1450, y: 1150, z: 1.9 }, card: { x: 2150, y: 640 } },
+  { cam: { x: 1450, y: 1650, z: 1.45 }, card: { x: 2550, y: 760 } },
+  { cam: { x: 2048, y: 1152, z: 1 }, card: { x: 3150, y: 160 } },
+];
+portraitLines(LINES);
+const WIDE = { x: 2048, y: 1152, z: 1 };
+portraitCam(WIDE);
+
+/* ---- Scene ---- */
+const images = [];
+function sprite(name, origin = [0.5, 0.5], group = null) {
+  const m = META[name], im = new Image();
+  im.src = `../s5/${name}.webp`; im.decoding = 'async'; images.push(im);
+  return { name, im, m, group, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, ox: m.w * origin[0], oy: m.h * origin[1] };
+}
+function puppet(name, from) {
+  const m = META[name];
+  return { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: m.x + m.w / 2, py: from === 'top' ? m.y : m.y + m.h };
+}
+const SNAKES = Object.keys(META).filter(k => /^sn\d+$/.test(k));
+const P = {
+  sky: { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: W / 2, py: 0 },
+  moon: { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: MOON.x, py: MOON.y },
+  hillB: puppet('hillB', 'bottom'), hillM: puppet('hillM', 'bottom'), hillF: puppet('hillF', 'bottom'),
+  horse: puppet('horse', 'top'), kadru: puppet('kadru', 'top'),
+};
+SNAKES.forEach(n => { P[n] = puppet(n, 'bottom'); });
+
+// the moon: rays turn one way, the petal ring the other, the face stays still
+const spin = { rays: 0, body: 0 };
+const rays = Object.keys(META).filter(k => /^ray\d+$/.test(k)).map(n => Object.assign(sprite(n, [0, 0], P.moon), { ray: true }));
+const disc = sprite('disc', [.5, .5], P.moon);
+const ring = Object.assign(sprite('ring', [(MOON.x - META.ring.x) / META.ring.w, (MOON.y - META.ring.y) / META.ring.h], P.moon), { body: true });
+const face = sprite('face', [.5, .5], P.moon);
+const stars = Object.keys(META).filter(k => /^star\d+$/.test(k)).map(n => sprite(n, [.5, .5], P.sky));
+const hillB = sprite('hillB', [.5, 1], P.hillB), hillM = sprite('hillM', [.5, 1], P.hillM), hillF = sprite('hillF', [.5, 1], P.hillF);
+const shineL = sprite('shine', [.5, .5], P.horse);
+const horse = sprite('horse', [.5, 1], P.horse);
+const kadru = sprite('kadru', [.5, 0], P.kadru);
+const snakes = SNAKES.map(n => sprite(n, [.5, .7], P[n]));
+const rayFade = { opacity: 1 };
+const sunBall = sprite('glow', [.5, .5]); sunBall.opacity = 0; // the ball of light that rises at morning
+const ORDER = [...stars, ...rays, disc, ring, face, sunBall, hillB, shineL, horse, hillM, kadru, hillF, ...snakes];
+
+const cam = { ...WIDE };
+let view = { s: 1, tx: 0, ty: 0 }, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+}
+function viewFor(c) { return mobileView(c, W, H); }
+function camera() { view = viewFor(cam); }
+const fade = { opacity: 0 }, wash = { opacity: 0 };
+const D2R = Math.PI / 180;
+let wheelCache = null;
+function rayWheel() {
+  if (wheelCache) return wheelCache;
+  if (!rays.every(p => p.im.complete && p.im.naturalWidth)) return null;
+  const q = 0.29, size = Math.round(RAY_REACH * 2 * q), c = document.createElement('canvas');
+  c.width = c.height = size; const g = c.getContext('2d');
+  for (const p of rays) {
+    const m = p.m, a = m.a * D2R, r0 = m.r0, kx = Math.max(1, (RAY_REACH - r0) / (m.r1 - r0));
+    const ax = MOON.x + Math.cos(a) * r0, ay = MOON.y + Math.sin(a) * r0;
+    g.setTransform(q, 0, 0, q, size / 2 - MOON.x * q, size / 2 - MOON.y * q);
+    g.translate(ax, ay); g.rotate(a); g.scale(kx, 1); g.rotate(-a); g.translate(-ax, -ay);
+    g.drawImage(p.im, m.x, m.y, m.w, m.h);
+  }
+  return (wheelCache = c);
+}
+function draw() {
+  camera();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = view.s * dpr;
+  for (const p of ORDER) {
+    if (!p.im.complete || !p.im.naturalWidth || p.opacity <= 0.001) continue;
+    const m = p.m, g = p.group;
+    ctx.setTransform(k, 0, 0, k, view.tx * dpr, view.ty * dpr);
+    if (g) {
+      ctx.translate(g.px + g.x, g.py + g.y + g.bob);
+      const r = g.rot + g.sway; if (r) ctx.rotate(r * D2R);
+      if (g.scale !== 1) ctx.scale(g.scale, g.scale);
+      ctx.translate(-g.px, -g.py);
+    }
+    ctx.globalAlpha = fade.opacity * p.opacity;
+    if (p.ray) {
+      // all the rays are baked once into one wheel image, which then just turns around the moon
+      if (p !== rays[0] || rayFade.opacity <= 0.001) continue;
+      const wheel = rayWheel(); if (!wheel) continue;
+      ctx.globalAlpha = fade.opacity * rayFade.opacity;
+      ctx.translate(MOON.x, MOON.y); ctx.rotate(spin.rays * D2R);
+      const inv = ctx.getTransform().invertSelf();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [cx, cy] of [[0, 0], [canvas.width, 0], [0, canvas.height], [canvas.width, canvas.height]]) {
+        const pt = inv.transformPoint(new DOMPoint(cx, cy));
+        x0 = Math.min(x0, pt.x); y0 = Math.min(y0, pt.y); x1 = Math.max(x1, pt.x); y1 = Math.max(y1, pt.y);
+      }
+      x0 = Math.max(x0, -RAY_REACH); y0 = Math.max(y0, -RAY_REACH); x1 = Math.min(x1, RAY_REACH); y1 = Math.min(y1, RAY_REACH);
+      if (x1 > x0 && y1 > y0) {
+        const q = wheel.width / (RAY_REACH * 2);
+        ctx.drawImage(wheel, (x0 + RAY_REACH) * q, (y0 + RAY_REACH) * q, (x1 - x0) * q, (y1 - y0) * q, x0, y0, x1 - x0, y1 - y0);
+      }
+      continue;
+    }
+    ctx.translate(m.x + p.ox + p.x, m.y + p.oy + p.y);
+    const rot = p.rotation + (p.body ? spin.body : 0);
+    if (rot) ctx.rotate(rot * D2R);
+    if (p.scaleX !== 1 || p.scaleY !== 1) ctx.scale(p.scaleX, p.scaleY);
+    ctx.drawImage(p.im, -p.ox, -p.oy, m.w, m.h);
+  }
+  if (wash.opacity > 0) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = wash.opacity;
+    ctx.fillStyle = LIGHT; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+}
+resize(); addEventListener('resize', () => { resize(); if (index >= 0) placeCard(LINES[index]); });
+gsap.ticker.add(draw);
+
+/* ---- Story card ---- */
+const card = document.getElementById('card'), text = document.getElementById('text');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), count = document.getElementById('count');
+function placeCard(line) {
+  card.style.left = card.style.right = card.style.top = card.style.width = '';
+  let left, top;
+  if (innerWidth < 700) { card.style.left = '16px'; card.style.right = '16px'; card.style.width = 'auto'; card.style.top = '84px'; }
+  else {
+    const v = viewFor(line.cam), cw = card.offsetWidth, ch = card.offsetHeight;
+    left = Math.min(innerWidth - cw - 16, Math.max(16, line.card.x * v.s + v.tx - cw / 2));
+    const y = line.card.y * v.s + v.ty - (line.card.b ? ch : 0);
+    top = Math.min(innerHeight - ch - 96, Math.max(76, y));
+    card.style.left = left + 'px'; card.style.top = top + 'px';
+  }
+}
+function go(url) {
+  if (!url) return;
+  if (reduce) { location.href = url; return; }
+  gsap.to('#veil', { opacity: 1, duration: .35, ease: 'power1.in', onComplete: () => { location.href = url; } });
+}
+let index = -1, busy = false;
+function show(i, first = false) {
+  if (busy) return;
+  if (i < 0) return go(PREV_PAGE);
+  if (i >= LINES.length) return go(NEXT_PAGE);
+  busy = true;
+  const line = LINES[i], dir = i > index ? 1 : -1; index = i;
+  prevBtn.disabled = i === 0 && !PREV_PAGE; nextBtn.disabled = i === LINES.length - 1 && !NEXT_PAGE;
+  count.textContent = `${i + 1} / ${LINES.length}`;
+  const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+  if (!first && !reduce) tl.to(card, { y: -innerHeight, rotation: -4 * dir, duration: .3, ease: 'power2.in' });
+  tl.add(() => { text.textContent = line.text; placeCard(line); });
+  tl.to(cam, { ...line.cam, duration: reduce ? 0.01 : 1.4, ease: 'power2.inOut' }, '<');
+  if (reduce) tl.set(card, { y: 0, rotation: 0 });
+  else tl.fromTo(card, { y: -innerHeight, rotation: 5 },
+    { y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(0.6, 0.55)', transformOrigin: '50% 0%' }, '-=0.6');
+  if (i === 0) gsap.delayedCall(reduce ? 0 : 1.6, () => nod(kadru, -3));
+  if (typeof mudraClose === 'function') mudraClose();
+  if (!(i === 1 && typeof mudraLine === 'function' && mudraLine())) gather(i === 1);
+  morning(i === 2);
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (index < 0) return;
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+addEventListener('pageshow', () => gsap.set('#veil', { opacity: 0 }));
+gsap.set(card, { y: -innerHeight });
+
+/* ---- Moments on each line ---- */
+// a puppet's small lean as Kadru speaks
+function nod(p, deg) {
+  if (reduce) return;
+  gsap.timeline().to(p, { rotation: deg, duration: .35, ease: 'sine.out' }).to(p, { rotation: 0, duration: 1.2, ease: 'elastic.out(1, .4)' });
+}
+const KADRU_X = META.kadru.x + META.kadru.w / 2;
+const centreX = n => META[n].x + META[n].w / 2;
+// line 2: her sons slither in close around her, and she leans in to tell them the plan
+function gather(on) {
+  SNAKES.forEach((n, j) => {
+    const dx = on || index > 1 ? Math.max(-160, Math.min(160, (KADRU_X - centreX(n)) * .12)) : 0;
+    gsap.to(P[n], { x: dx, duration: reduce ? 0 : 1.6, ease: 'power1.inOut', delay: on && !reduce ? .6 + j * .12 : 0, overwrite: 'auto' });
+  });
+  if (on) gsap.delayedCall(reduce ? 0 : 2.6, () => nod(kadru, -4));
+}
+// line 3: morning comes as the ball of light from the egg screen: it rises from behind the far hill,
+// throbs, then swells past the edges of the screen into a flash of light that fades back to the scene
+let sunrise = null;
+function morning(on) {
+  if (sunrise) { sunrise.kill(); sunrise = null; }
+  gsap.killTweensOf([sunBall, wash]);
+  sunBall.opacity = 0; sunBall.x = sunBall.y = 0; sunBall.scaleX = sunBall.scaleY = 1; wash.opacity = 0;
+  if (!on || reduce) return;
+  const m = sunBall.m;
+  const cover = () => 2.6 * Math.hypot(innerWidth, innerHeight) / (Math.min(m.w, m.h) * view.s);
+  sunrise = gsap.timeline({ delay: 1.6 })
+    .set(sunBall, { opacity: 1 })
+    .to(sunBall, { y: -560, duration: 2.4, ease: 'power2.out' })
+    .fromTo(sunBall, { scaleX: 1, scaleY: 1 }, { scaleX: 1.6, scaleY: 1.6, duration: 2.4, ease: 'sine.inOut' }, '<')
+    .to(sunBall, { scaleX: 1.8, scaleY: 1.8, duration: .45, ease: 'sine.inOut', yoyo: true, repeat: 1 })
+    .add(() => { const c = cover(); gsap.to(sunBall, { scaleX: c, scaleY: c, duration: 1, ease: 'power3.in' }); })
+    .to(wash, { opacity: 1, duration: .45, ease: 'power1.in' }, '+=0.55')
+    // the light fills the screen and carries straight on into the next morning (screen 6)
+    .add(() => {
+      try { sessionStorage.setItem('garuda-from5', '1'); } catch (e) {}
+      location.href = NEXT_PAGE;
+    }, '+=0.15');
+}
+
+/* ---- Puppet-theatre entrance: the moon, stars, horse and Kadru drop on strings, the hills spring up ---- */
+function intro() {
+  gsap.to(fade, { opacity: 1, duration: reduce ? 0 : .5 });
+  if (reduce) { show(0, true); return; }
+  [P.hillB, P.hillM, P.hillF].forEach(g => { g.y = 1500; });
+  [P.sky, P.moon, P.horse, P.kadru].forEach(g => { g.y = -2600; });
+  SNAKES.forEach(n => { P[n].scale = 0; });
+  const tl = gsap.timeline({ onComplete: () => { ambient(); show(0, true); } }); tl.timeScale(1.5); // a quicker entrance
+  const spring = (g, at, tilt) => {
+    tl.to(g, { y: 0, duration: 1.5, ease: 'elastic.out(0.55, 0.6)' }, at)
+      .fromTo(g, { rot: tilt }, { rot: 0, duration: 1.6, ease: 'elastic.out(0.6, 0.5)' }, at);
+  };
+  const drop = (g, at, swing) => {
+    tl.to(g, { y: 0, duration: 1.7, ease: 'elastic.out(0.6, 0.55)' }, at)
+      .fromTo(g, { rot: swing }, { rot: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, at);
+  };
+  drop(P.sky, 0, 1); drop(P.moon, 0.15, 3);
+  spring(P.hillB, 0.55, .8); spring(P.hillM, 0.7, -.8); spring(P.hillF, 0.85, .8);
+  // the horse lands with a downward overshoot only, so its undrawn hooves never show
+  tl.to(P.horse, { y: 0, duration: 1.5, ease: 'back.out(1.5)' }, 1.3).fromTo(P.horse, { rot: -3 }, { rot: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, 1.3);
+  drop(P.kadru, 1.5, 3);
+  // her sons pop up out of the ground one after another
+  SNAKES.forEach((n, j) => tl.to(P[n], { scale: 1, duration: .9, ease: 'back.out(2.2)' }, 1.9 + j * .1));
+  tl.to({}, { duration: 0.2 });
+}
+// the drawings decode while the story's words are fetched; the scene starts once both are ready
+(async () => {
+  try {
+    const drawings = Promise.race([
+      Promise.all(images.map(i => i.decode().catch(() => {}))),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    const [page] = await Promise.all([storyPage('screen5'), drawings]);
+    fillLines(LINES, page);
+    requestAnimationFrame(intro);
+  } catch (err) {
+    storyFailed(err);
+  }
+})();
+
+/* ---- Ambient life ---- */
+const sine = 'sine.inOut';
+const rand = (a, b) => a + Math.random() * (b - a);
+const starFade = { v: 1 };
+// the moon's rays and petal ring turn the whole time, in opposite directions (the face stays still)
+if (!reduce) {
+  gsap.to(spin, { rays: 360, duration: 90, ease: 'none', repeat: -1 });
+  gsap.to(spin, { body: -360, duration: 60, ease: 'none', repeat: -1 });
+}
+function ambient() {
+  if (reduce) return;
+  // each star twinkles on its own rhythm
+  stars.forEach(p => {
+    const tw = { v: 1 }, d = rand(1.2, 2.6);
+    gsap.fromTo(tw, { v: 1 }, { v: .35, duration: d, ease: sine, yoyo: true, repeat: -1, delay: rand(0, 2),
+      onUpdate: () => { p.opacity = tw.v * starFade.v; } });
+    gsap.fromTo(p, { scaleX: 1, scaleY: 1 }, { scaleX: .82, scaleY: .82, duration: d, ease: sine, yoyo: true, repeat: -1, delay: rand(0, 2) });
+  });
+  // Kadru and the horse sway gently on their strings
+  gsap.fromTo(P.kadru, { rot: .4 }, { rot: -.4, duration: 4.4, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.horse, { rot: -.3 }, { rot: .3, duration: 3.6, ease: sine, yoyo: true, repeat: -1 });
+  // the horse bobs on the spot, and its light breathes
+  gsap.fromTo(P.horse, { bob: 0 }, { bob: 24, duration: .8, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(shineL, { opacity: .7, scaleX: .96, scaleY: .96 }, { opacity: 1, scaleX: 1.06, scaleY: 1.06, duration: 1.9, ease: sine, yoyo: true, repeat: -1 });
+  // snakes slither the way they face: the farther ones (higher up) small and slow, the nearer ones bigger and quicker
+  snakes.forEach(p => {
+    const near = Math.max(0, Math.min(1, (p.m.y + p.m.h / 2 - 1650) / 600));
+    const reach = rand(.85, 1.15) * (14 + near * 40), dur = rand(.9, 1.1) * (3.6 - near * 1.5), tilt = 1 + near * 1.5;
+    gsap.fromTo(p, { x: -reach * p.m.d * .5 }, { x: reach * p.m.d * .5, duration: dur, ease: sine, yoyo: true, repeat: -1, delay: rand(0, dur) });
+    gsap.fromTo(p, { rotation: -tilt, y: -reach * .08 }, { rotation: tilt, y: reach * .08, duration: dur / 2, ease: sine, yoyo: true, repeat: -1, delay: rand(0, dur) });
+  });
+}
+</script>
+<script src="../mudra.js"></script>
+</body>
+</html>

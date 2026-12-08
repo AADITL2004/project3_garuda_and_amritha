@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · The Plan</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(../fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root { --sky: #e0883a; --cream: #fff7e6; --red: #9b2a2a; --font-display: "Yatra One", "Georgia", serif; color-scheme: light; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sky); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* A story page: no scene, just the tale told in the hand-drawn panel */
+  .page { position: fixed; inset: 0; display: grid; place-items: center; padding: 84px 16px 96px; box-sizing: border-box; }
+  .panel { box-sizing: border-box; width: min(860px, 100%); min-height: min(560px, 100%); max-height: 100%;
+    border: 54px solid transparent; border-image: url(../ui/panel.webp) 54 fill / 54px round;
+    display: grid; grid-template-rows: auto 1fr; gap: 6px; padding: 0 10px 6px; filter: drop-shadow(0 16px 36px rgba(0,0,0,.3)); }
+  .panel h1 { margin: 0; text-align: center; font-weight: 400; font-size: clamp(18px, 2vw, 24px); letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+  .panel p { margin: 0; align-self: center; text-align: center; text-wrap: balance; font-size: clamp(20px, 2.6vw, 32px); line-height: 1.45; overflow-y: auto; }
+
+  .controls { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px; }
+  .btn { width: 52px; height: 52px; border-radius: 50%; border: 0; box-sizing: border-box; padding: 0; cursor: pointer; display: block;
+    background: var(--red) url(../ui/next.webp) center / 100% 100% no-repeat; transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s; }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  #prev { background-image: url(../ui/prev.webp); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px));
+    width: 46px; height: 46px; background-image: url(../ui/home.webp); }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .veil { position: fixed; inset: 0; z-index: 9; background: #100e56; opacity: 0; pointer-events: none; transition: opacity .35s ease-in; }
+  @media (prefers-reduced-motion: reduce) { .btn, .veil { transition: none; } }
+</style>
+<link rel="stylesheet" href="mobile.css">
+<script src="mobile.js"></script>
+</head>
+<body>
+<main class="page">
+  <section class="panel" aria-labelledby="title">
+    <h1 id="title">The Plan</h1>
+    <p id="text" aria-live="polite" aria-busy="true"></p>
+  </section>
+</main>
+<a class="btn home" href="home.html" aria-label="Back to the home page"></a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous"></button>
+  <span class="count" id="count" aria-hidden="true"></span>
+  <button class="btn" id="next" type="button" aria-label="Next"></button>
+</nav>
+<div class="veil" id="veil"></div>
+<script src="../story-data.js"></script>
+<script>
+const PAGE_ID = 'story12';
+let PARAS = [];      // the paragraphs arrive from data/story.json
+const PREV_PAGE = 'screen12.html', NEXT_PAGE = 'screen13.html';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const text = document.getElementById('text'), count = document.getElementById('count');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+let index = -1, busy = false;
+function go(url) {
+  if (reduce) { location.href = url; return; }
+  document.getElementById('veil').style.opacity = 1; setTimeout(() => { location.href = url; }, 360);
+}
+// one paragraph at a time: the old one fades out, the new one fades up
+function show(i) {
+  if (busy) return;
+  if (i < 0) return go(PREV_PAGE);
+  if (i >= PARAS.length) return go(NEXT_PAGE);
+  busy = true; index = i;
+  count.textContent = `${i + 1} / ${PARAS.length}`;
+  nextBtn.setAttribute('aria-label', i === PARAS.length - 1 ? 'Continue the story' : 'Next');
+  const swap = () => {
+    text.textContent = PARAS[i];
+    text.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: reduce ? 0 : 450, easing: 'ease-out', fill: 'both' })
+      .finished.then(() => { busy = false; });
+  };
+  if (!text.textContent || reduce) swap();
+  else text.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'both' }).finished.then(swap);
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+addEventListener('pageshow', () => { document.getElementById('veil').style.opacity = 0; });
+
+// fetch this page's title and paragraphs, then show the first one
+(async () => {
+  try {
+    const page = await storyPage(PAGE_ID);
+    PARAS = page.lines.map(line => line.text);
+    document.getElementById('title').textContent = page.title;
+    document.title = `Garuda and Amrita · ${page.title}`;
+    text.removeAttribute('aria-busy');
+    show(0);
+  } catch (err) {
+    text.removeAttribute('aria-busy');
+    storyFailed(err);
+  }
+})();
+</script>
+</body>
+</html>

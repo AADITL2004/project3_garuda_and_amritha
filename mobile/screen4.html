@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · The White Horse</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(../fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --sky: #6b61c8;
+    --cream: #fff7e6;
+    --red: #9b2a2a;
+    --font-display: "Yatra One", "Georgia", serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sky); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--sky); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Story card: the red panel and zigzag border from the title card */
+  .card {
+    position: fixed; z-index: 5; box-sizing: border-box;
+    width: min(500px, calc(100vw - 32px));
+    border: 30px solid transparent;
+    border-image: url(../pro/card.webp) 175 fill / 30px round;
+    padding: 6px 10px 8px;
+    color: var(--cream); font-size: clamp(18px, 2.1vw, 28px); line-height: 1.35;
+    text-align: center; text-wrap: balance;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+  }
+  .card p { margin: 0; }
+
+  .controls {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--cream); box-sizing: border-box;
+    background: var(--red); color: var(--cream); cursor: pointer; display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+  }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 46px; height: 46px; }
+  .veil { position: fixed; inset: 0; z-index: 9; background: #100e56; opacity: 0; pointer-events: none; }
+  .hint {
+    position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none;
+    background: var(--red); color: var(--cream); border: 3px solid var(--cream); border-radius: 999px;
+    padding: 6px 16px 8px; font-size: clamp(16px, 1.6vw, 22px); white-space: nowrap; opacity: 0;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.3));
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Hand-drawn story card and buttons: the card keeps its drawn shape; the text shrinks to fit inside it */
+  .card { aspect-ratio: 5 / 2; height: auto; border: 0; border-image: none; padding: calc(min(500px, 100vw - 32px) * .07) calc(min(500px, 100vw - 32px) * .08);
+    background: url(../ui/card.webp) center / 100% 100% no-repeat; display: grid; place-items: center; font-size: 26px; }
+  .card { overflow: hidden; min-height: 0; }
+  .card p { width: 100%; }
+  .btn { border: 0; background: var(--red) url(../ui/next.webp) center / 100% 100% no-repeat; }
+  .btn svg { display: none; }
+  #prev { background-image: url(../ui/prev.webp); }
+  .btn.home { background-image: url(../ui/home.webp); }
+</style>
+<link rel="stylesheet" href="mobile.css">
+<script src="mobile.js"></script>
+</head>
+<body>
+<main class="viewport">
+  <h1 class="visually-hidden">The White Horse</h1>
+  <canvas class="scene" id="scene" role="img" aria-label="Scene"></canvas>
+</main>
+
+<div class="card" id="card" aria-live="polite"><p id="text"></p></div>
+<script>
+// shrink the story text until it fits inside the drawn card
+(function () {
+  const card = document.getElementById('card'), text = document.getElementById('text');
+  if (!card || !text) return;
+  function fit() {
+    const cs = getComputedStyle(card);
+    const room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.min(28, Math.max(16, innerWidth * .021));
+    text.style.fontSize = size + 'px';
+    while (size > 11 && text.scrollHeight > room) { size -= 1; text.style.fontSize = size + 'px'; }
+  }
+  new MutationObserver(fit).observe(text, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
+</script>
+
+<a class="btn home" href="home.html" aria-label="Back to the home page">
+  <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg>
+</a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <span class="count" id="count" aria-hidden="true">1 / 5</span>
+  <button class="btn" id="next" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+<div class="veil" id="veil"></div>
+
+<script src="../story-data.js"></script>
+<script src="../vendor/gsap.min.js"></script>
+<script>
+const META = {"disc": {"x": 2331, "y": 250, "w": 1005, "h": 1029}, "ring": {"x": 2330, "y": 249, "w": 1006, "h": 1007}, "face": {"x": 2615, "y": 599, "w": 448, "h": 352}, "sand": {"x": 0, "y": 1300, "w": 5760, "h": 860}, "horse": {"x": 3594, "y": 441, "w": 2061, "h": 1719}, "kadru": {"x": 1526, "y": 440, "w": 1248, "h": 1720}, "vinata": {"x": 257, "y": 460, "w": 1300, "h": 1700}, "waveA": {"x": 0, "y": 806, "w": 5760, "h": 1354}, "waveB": {"x": 0, "y": 741, "w": 5760, "h": 1419}, "waveC": {"x": 0, "y": 896, "w": 5760, "h": 1264}, "ray1": {"x": 619, "y": 0, "w": 1666, "h": 571, "r0": 604.6503121639813, "r1": 2335.3854071651645, "a": -159.0966160459071}, "ray2": {"x": 1761, "y": 0, "w": 669, "h": 397, "r0": 573.7813172280883, "r1": 1306.1883478273721, "a": -140.41176837110487}, "ray3": {"x": 2296, "y": 0, "w": 310, "h": 261, "r0": 573.0593337517504, "r1": 922.3123115301021, "a": -119.75918458502498}, "ray4": {"x": 2717, "y": 0, "w": 164, "h": 216, "r0": 540.8890828996274, "r1": 760.4426342598106, "a": -93.00659487115831}, "ray5": {"x": 2951, "y": 0, "w": 206, "h": 253, "r0": 535.3849082669402, "r1": 817.2539385038166, "a": -71.25965228129769}, "ray6": {"x": 3129, "y": 0, "w": 318, "h": 324, "r0": 556.0035971106662, "r1": 967.6698817262011, "a": -54.233744911188566}, "ray7": {"x": 3259, "y": 0, "w": 554, "h": 452, "r0": 555.2368863827403, "r1": 1232.1038917234212, "a": -39.18705595542562}, "ray8": {"x": 3360, "y": 0, "w": 1268, "h": 637, "r0": 558.1442465886395, "r1": 1941.5468060286366, "a": -22.648229069050032}, "ray9": {"x": 3383, "y": 91, "w": 2377, "h": 775, "r0": 552.7096887155136, "r1": 2999.07319017059, "a": -9.220805682339083}, "ray10": {"x": 0, "y": 625, "w": 2269, "h": 265, "r0": 568.7398350739994, "r1": 2835.800592425356, "a": 179.00705143041668}, "ray11": {"x": 0, "y": 881, "w": 2329, "h": 977, "r0": 549.5243397703144, "r1": 3039.7850252937296, "a": 159.30915846515663}, "ray12": {"x": 3315, "y": 915, "w": 2445, "h": 278, "r0": 540.5931927059386, "r1": 2958.0114942305413, "a": 9.371758232096768}, "ray13": {"x": 3222, "y": 1100, "w": 1763, "h": 785, "r0": 562.4739993990834, "r1": 2425.747307532258, "a": 32.2009604986876}, "ray14": {"x": 1251, "y": 1103, "w": 1215, "h": 782, "r0": 552.9593113421638, "r1": 1940.289926789293, "a": 139.85835368771023}, "ray15": {"x": 2134, "y": 1242, "w": 553, "h": 643, "r0": 541.5902510200863, "r1": 1326.0980355916377, "a": 115.34894943075489}, "ray16": {"x": 2991, "y": 1250, "w": 719, "h": 635, "r0": 559.236086103177, "r1": 1427.3345788566885, "a": 59.77580274287686}, "ray17": {"x": 2723, "y": 1311, "w": 233, "h": 574, "r0": 561.0080213330288, "r1": 1136.0409323611539, "a": 89.36813972248709}, "shine": {"x": 3123, "y": 162, "w": 1482, "h": 1468}};
+const W = 5760, H = 2160;
+const PREV_PAGE = 'story3.html', NEXT_PAGE = 'screen5.html';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+const SKY = '#6b61c8';
+const SUN = { x: 2833, y: 752 };   // centre of the sun's disc
+const RAY_REACH = 3500;           // every ray is drawn out to this radius so no cut end shows as it turns
+
+/* Each line: camera centre (x, y) and zoom (1 = full height), plus a patch for the card.
+   card.y is where the card's top sits; with b: true it is where the card's bottom sits */
+// each line's words and scene description arrive from data/story.json (see story-data.js)
+const LINES = [
+  { cam: { x: 2200, y: 1080, z: 1 }, card: { x: 3050, y: 2000, b: true } },
+  { cam: { x: 4550, y: 1250, z: 1.45 }, card: { x: 5300, y: 520 } },
+  { cam: { x: 2000, y: 800, z: 2.2 }, card: { x: 2600, y: 330 } },
+  { cam: { x: 900, y: 850, z: 2.2 }, card: { x: 1380, y: 380 } },
+  { cam: { x: 5000, y: 1400, z: 2 }, card: { x: 5420, y: 880 } },
+];
+portraitLines(LINES);
+const WIDE = { x: 2880, y: 1080, z: 1 };
+portraitCam(WIDE);
+
+/* ---- Scene ---- */
+const images = [];
+function sprite(name, origin = [0.5, 0.5], group = null) {
+  const m = META[name], im = new Image();
+  im.src = `../s4/${name}.webp`; im.decoding = 'async'; images.push(im);
+  return { name, im, m, group, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, ox: m.w * origin[0], oy: m.h * origin[1] };
+}
+function puppet(name, from) {
+  const m = META[name];
+  return { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: m.x + m.w / 2, py: from === 'top' ? m.y : m.y + m.h };
+}
+const P = {
+  sun: { x: 0, y: 0, bob: 0, rot: 0, sway: 0, scale: 1, px: SUN.x, py: SUN.y },
+  waveB: puppet('waveB', 'bottom'), waveA: puppet('waveA', 'bottom'), waveC: puppet('waveC', 'bottom'),
+  sand: puppet('sand', 'bottom'), vinata: puppet('vinata', 'top'), kadru: puppet('kadru', 'top'), horse: puppet('horse', 'top'),
+};
+// the sun: rays turn one way, the disc and its petal ring the other, the face stays still
+const spin = { rays: 0, body: 0 };
+const rays = Object.keys(META).filter(k => /^ray\d+$/.test(k)).map(n => Object.assign(sprite(n, [0, 0], P.sun), { ray: true }));
+const disc = Object.assign(sprite('disc', [(SUN.x - META.disc.x) / META.disc.w, (SUN.y - META.disc.y) / META.disc.h], P.sun), { body: true });
+const ring = Object.assign(sprite('ring', [(SUN.x - META.ring.x) / META.ring.w, (SUN.y - META.ring.y) / META.ring.h], P.sun), { body: true });
+const face = sprite('face', [.5, .5], P.sun);
+const waveB = sprite('waveB', [.5, 1], P.waveB), waveA = sprite('waveA', [.5, 1], P.waveA), waveC = sprite('waveC', [.5, 1], P.waveC);
+const sand = sprite('sand', [.5, 1], P.sand);
+const vinata = sprite('vinata', [.5, 1], P.vinata);
+const kadru = sprite('kadru', [.5, 1], P.kadru);
+const horse = sprite('horse', [.5, 1], P.horse);
+const shineL = sprite('shine', [.5, .5], P.horse); // the white light behind the horse
+const ORDER = [...rays, disc, ring, face, waveA, waveB, waveC, sand, vinata, kadru, shineL, horse];
+
+const cam = { ...WIDE };
+let view = { s: 1, tx: 0, ty: 0 }, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+}
+function viewFor(c) { return mobileView(c, W, H); }
+function camera() { view = viewFor(cam); }
+const fade = { opacity: 0 };
+const D2R = Math.PI / 180;
+// each ray is stretched outward from its inner end so it always reaches past the screen as the wheel turns
+let wheelCache = null;
+function rayWheel() {
+  if (wheelCache) return wheelCache;
+  if (!rays.every(p => p.im.complete && p.im.naturalWidth)) return null;
+  const q = 0.29, size = Math.round(RAY_REACH * 2 * q), c = document.createElement('canvas');
+  c.width = c.height = size; const g = c.getContext('2d');
+  for (const p of rays) {
+    const m = p.m, a = m.a * D2R, r0 = m.r0, kx = Math.max(1, (RAY_REACH - r0) / (m.r1 - r0));
+    const ax = SUN.x + Math.cos(a) * r0, ay = SUN.y + Math.sin(a) * r0;
+    g.setTransform(q, 0, 0, q, size / 2 - SUN.x * q, size / 2 - SUN.y * q);
+    g.translate(ax, ay); g.rotate(a); g.scale(kx, 1); g.rotate(-a); g.translate(-ax, -ay);
+    g.drawImage(p.im, m.x, m.y, m.w, m.h);
+  }
+  return (wheelCache = c);
+}
+function draw() {
+  camera();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = view.s * dpr;
+  for (const p of ORDER) {
+    if (!p.im.complete || !p.im.naturalWidth || p.opacity <= 0.001) continue;
+    const m = p.m, g = p.group;
+    ctx.setTransform(k, 0, 0, k, view.tx * dpr, view.ty * dpr);
+    if (g) {
+      ctx.translate(g.px + g.x, g.py + g.y + g.bob);
+      const r = g.rot + g.sway; if (r) ctx.rotate(r * D2R);
+      if (g.scale !== 1) ctx.scale(g.scale, g.scale);
+      ctx.translate(-g.px, -g.py);
+    }
+    ctx.globalAlpha = fade.opacity * p.opacity;
+    if (p.ray) {
+      // all the rays are baked once into one wheel image, which then just turns around the sun
+      if (p !== rays[0]) continue;
+      const wheel = rayWheel(); if (!wheel) continue;
+      ctx.translate(SUN.x, SUN.y); ctx.rotate(spin.rays * D2R);
+      // draw only the part of the wheel that can be on screen
+      const inv = ctx.getTransform().invertSelf();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [cx, cy] of [[0, 0], [canvas.width, 0], [0, canvas.height], [canvas.width, canvas.height]]) {
+        const pt = inv.transformPoint(new DOMPoint(cx, cy));
+        x0 = Math.min(x0, pt.x); y0 = Math.min(y0, pt.y); x1 = Math.max(x1, pt.x); y1 = Math.max(y1, pt.y);
+      }
+      x0 = Math.max(x0, -RAY_REACH); y0 = Math.max(y0, -RAY_REACH); x1 = Math.min(x1, RAY_REACH); y1 = Math.min(y1, RAY_REACH);
+      if (x1 > x0 && y1 > y0) {
+        const q = wheel.width / (RAY_REACH * 2);
+        ctx.drawImage(wheel, (x0 + RAY_REACH) * q, (y0 + RAY_REACH) * q, (x1 - x0) * q, (y1 - y0) * q, x0, y0, x1 - x0, y1 - y0);
+      }
+      continue;
+    }
+    ctx.translate(m.x + p.ox + p.x, m.y + p.oy + p.y);
+    const rot = p.rotation + (p.body ? spin.body : 0);
+    if (rot) ctx.rotate(rot * D2R);
+    if (p.scaleX !== 1 || p.scaleY !== 1) ctx.scale(p.scaleX, p.scaleY);
+    ctx.drawImage(p.im, -p.ox, -p.oy, m.w, m.h);
+  }
+}
+resize(); addEventListener('resize', () => { resize(); if (index >= 0) placeCard(LINES[index]); });
+gsap.ticker.add(draw);
+
+/* ---- Story card ---- */
+const card = document.getElementById('card'), text = document.getElementById('text');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), count = document.getElementById('count');
+function placeCard(line) {
+  card.style.left = card.style.right = card.style.top = card.style.width = '';
+  let left, top;
+  if (innerWidth < 700) { card.style.left = '16px'; card.style.right = '16px'; card.style.width = 'auto'; card.style.top = '84px'; }
+  else {
+    const v = viewFor(line.cam), cw = card.offsetWidth, ch = card.offsetHeight;
+    left = Math.min(innerWidth - cw - 16, Math.max(16, line.card.x * v.s + v.tx - cw / 2));
+    const y = line.card.y * v.s + v.ty - (line.card.b ? ch : 0);
+    top = Math.min(innerHeight - ch - 96, Math.max(76, y));
+    card.style.left = left + 'px'; card.style.top = top + 'px';
+  }
+}
+function go(url) {
+  if (!url) return;
+  if (reduce) { location.href = url; return; }
+  gsap.to('#veil', { opacity: 1, duration: .35, ease: 'power1.in', onComplete: () => { location.href = url; } });
+}
+let index = -1, busy = false;
+function show(i, first = false) {
+  if (busy) return;
+  if (i < 0) return go(PREV_PAGE);
+  if (i >= LINES.length) return go(NEXT_PAGE);
+  busy = true;
+  const line = LINES[i], dir = i > index ? 1 : -1; index = i;
+  prevBtn.disabled = i === 0 && !PREV_PAGE; nextBtn.disabled = i === LINES.length - 1 && !NEXT_PAGE;
+  count.textContent = `${i + 1} / ${LINES.length}`;
+  const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+  if (!first && !reduce) tl.to(card, { y: -innerHeight, rotation: -4 * dir, duration: .3, ease: 'power2.in' });
+  tl.add(() => { text.textContent = line.text; placeCard(line); });
+  tl.to(cam, { ...line.cam, duration: reduce ? 0.01 : 1.4, ease: 'power2.inOut' }, '<');
+  if (reduce) tl.set(card, { y: 0, rotation: 0 });
+  else tl.fromTo(card, { y: -innerHeight, rotation: 5 },
+    { y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(0.6, 0.55)', transformOrigin: '50% 0%' }, '-=0.6');
+  walk(i === 0);
+  shine(i === 1);
+  if (i === 2) gsap.delayedCall(reduce ? 0 : 1.6, () => nod(kadru, 3));
+  if (i === 3) gsap.delayedCall(reduce ? 0 : 1.6, () => nod(vinata, -3));
+  if (i === 4) gsap.delayedCall(reduce ? 0 : 1.8, swish);
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (index < 0) return;
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+addEventListener('pageshow', () => gsap.set('#veil', { opacity: 0 }));
+gsap.set(card, { y: -innerHeight });
+
+/* ---- Moments on each line ---- */
+// line 1: the sisters walk along the shore, bobbing step by step like puppets
+let walking = null;
+const ENTER_FROM = -2900; // far enough left to start off screen
+function walk(on) {
+  if (walking) { walking.kill(); walking = null; gsap.to([P.vinata, P.kadru], { bob: 0, sway: 0, duration: .6 }); }
+  gsap.killTweensOf([P.vinata, P.kadru], 'x');
+  if (!on || reduce) { gsap.to([P.vinata, P.kadru], { x: 0, duration: reduce ? 0 : .8, ease: 'power2.out' }); return; }
+  // they walk in from the left edge of the screen, stepping as they go, and stop when they arrive
+  gsap.fromTo(P.vinata, { x: ENTER_FROM }, { x: 0, duration: 5, ease: 'power1.out', delay: .2 });
+  gsap.fromTo(P.kadru, { x: ENTER_FROM }, { x: 0, duration: 5, ease: 'power1.out', delay: .5, onComplete: () => walk(false) });
+  walking = gsap.timeline({ repeat: -1 })
+    .to(P.vinata, { bob: -22, sway: -1.2, duration: .4, ease: 'sine.out' }, 0).to(P.vinata, { bob: 0, sway: 0, duration: .4, ease: 'sine.in' }, .4)
+    .to(P.kadru, { bob: -22, sway: -1.2, duration: .4, ease: 'sine.out' }, .4).to(P.kadru, { bob: 0, sway: 0, duration: .4, ease: 'sine.in' }, .8);
+}
+// line 2: the horse's light flares up, as bright as the sun
+function shine(on) {
+  gsap.to(shineL, { scaleX: on ? 1.25 : 1, scaleY: on ? 1.25 : 1, duration: reduce ? 0 : 1.4, ease: 'sine.inOut', delay: on ? .8 : 0, overwrite: 'auto' });
+}
+// a puppet's small nod or lean as each sister speaks
+function nod(p, deg) {
+  if (reduce) return;
+  gsap.timeline().to(p, { rotation: deg, duration: .35, ease: 'sine.out' }).to(p, { rotation: 0, duration: 1.2, ease: 'elastic.out(1, .4)' });
+}
+// line 5: the horse flicks, as if something has stirred near its tail
+function swish() {
+  if (reduce) return;
+  gsap.timeline().to(horse, { rotation: -1.2, duration: .25, ease: 'sine.out' })
+    .to(horse, { rotation: 1, duration: .3, ease: 'sine.inOut' }).to(horse, { rotation: 0, duration: .9, ease: 'elastic.out(1, .4)' });
+}
+
+/* ---- Puppet-theatre entrance: the sun and the people drop on strings, the sea and sand spring up ---- */
+function intro() {
+  gsap.to(fade, { opacity: 1, duration: reduce ? 0 : .5 });
+  if (reduce) { show(0, true); return; }
+  [P.waveB, P.waveA, P.waveC, P.sand].forEach(g => { g.y = 1500; });
+  [P.sun, P.horse].forEach(g => { g.y = -2600; });
+  [P.vinata, P.kadru].forEach(g => { g.x = ENTER_FROM; });
+  const tl = gsap.timeline({ onComplete: () => { ambient(); show(0, true); } }); tl.timeScale(1.5); // a quicker entrance
+  const spring = (g, at, tilt) => {
+    tl.to(g, { y: 0, duration: 1.5, ease: 'elastic.out(0.55, 0.6)' }, at)
+      .fromTo(g, { rot: tilt }, { rot: 0, duration: 1.6, ease: 'elastic.out(0.6, 0.5)' }, at);
+  };
+  const drop = (g, at, swing) => {
+    tl.to(g, { y: 0, duration: 1.7, ease: 'elastic.out(0.6, 0.55)' }, at)
+      .fromTo(g, { rot: swing }, { rot: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, at);
+  };
+  drop(P.sun, 0.15, 3);
+  spring(P.waveB, 0.55, .8); spring(P.waveA, 0.7, -.8); spring(P.waveC, 0.85, .8); spring(P.sand, 1.0, -.6);
+  // the horse lands with a downward overshoot only, so its undrawn hooves never show
+  tl.to(P.horse, { y: 0, duration: 1.5, ease: 'back.out(1.5)' }, 1.5).fromTo(P.horse, { rot: -3 }, { rot: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, 1.5);
+  tl.to({}, { duration: 0.2 });
+}
+// the drawings decode while the story's words are fetched; the scene starts once both are ready
+(async () => {
+  try {
+    const drawings = Promise.race([
+      Promise.all(images.map(i => i.decode().catch(() => {}))),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    const [page] = await Promise.all([storyPage('screen4'), drawings]);
+    fillLines(LINES, page);
+    requestAnimationFrame(intro);
+  } catch (err) {
+    storyFailed(err);
+  }
+})();
+
+/* ---- Ambient life ---- */
+const sine = 'sine.inOut';
+// the sun's rays and body turn the whole time, in opposite directions (the face stays still)
+if (!reduce) {
+  gsap.to(spin, { rays: 360, duration: 90, ease: 'none', repeat: -1 });
+  gsap.to(spin, { body: -360, duration: 60, ease: 'none', repeat: -1 });
+}
+function ambient() {
+  if (reduce) return;
+  // three bands of waves bob up and down, each on its own rhythm
+  gsap.fromTo(P.waveB, { bob: -14 }, { bob: 14, duration: 3.4, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.waveA, { bob: 16 }, { bob: -16, duration: 2.7, ease: sine, yoyo: true, repeat: -1, delay: .4 });
+  gsap.fromTo(P.waveC, { bob: -20 }, { bob: 20, duration: 2.1, ease: sine, yoyo: true, repeat: -1, delay: .9 });
+  // the sisters and the horse sway gently on their strings
+  gsap.fromTo(P.vinata, { rot: -.4 }, { rot: .4, duration: 4, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.kadru, { rot: .4 }, { rot: -.4, duration: 4.4, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.horse, { rot: -.3 }, { rot: .3, duration: 3.6, ease: sine, yoyo: true, repeat: -1 });
+  // the horse bobs as if prancing on the spot, and its light breathes
+  gsap.fromTo(P.horse, { bob: 0 }, { bob: 34, duration: .75, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  gsap.fromTo(shineL, { opacity: .75 }, { opacity: 1, duration: 1.8, ease: sine, yoyo: true, repeat: -1 });
+}
+</script>
+</body>
+</html>

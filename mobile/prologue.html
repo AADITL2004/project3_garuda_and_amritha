@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · Prologue</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(../fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --night: #100e56;
+    --cream: #fff7e6;
+    --red: #9b2a2a;
+    --font-display: "Yatra One", "Georgia", serif;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--night); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--night); }
+  .stage { position: absolute; left: 0; top: 0; width: 5760px; height: 2160px; transform-origin: 0 0; will-change: transform; }
+  .stage img { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Story card: the red panel and zigzag border from the title card */
+  .card {
+    position: fixed; z-index: 5; box-sizing: border-box;
+    width: min(500px, calc(100vw - 32px));
+    border: 30px solid transparent;
+    border-image: url(../pro/card.webp) 175 fill / 30px round;
+    padding: 6px 10px 8px;
+    color: var(--cream); font-size: clamp(18px, 2.1vw, 28px); line-height: 1.35;
+    text-align: center; text-wrap: balance;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+  }
+  .card p { margin: 0; }
+  .card.big { width: min(620px, calc(100vw - 32px)); font-size: clamp(26px, 3.4vw, 48px); }
+
+  .controls {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--cream);
+    background: var(--red); color: var(--cream); cursor: pointer; display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+  }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 46px; height: 46px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Hand-drawn story card and buttons: the card keeps its drawn shape; the text shrinks to fit inside it */
+  .card { aspect-ratio: 5 / 2; height: auto; border: 0; border-image: none; padding: calc(min(500px, 100vw - 32px) * .07) calc(min(500px, 100vw - 32px) * .08);
+    background: url(../ui/card.webp) center / 100% 100% no-repeat; display: grid; place-items: center; font-size: 26px; }
+  .card { overflow: hidden; min-height: 0; }
+  .card p { width: 100%; }
+  .btn { border: 0; background: var(--red) url(../ui/next.webp) center / 100% 100% no-repeat; }
+  .btn svg { display: none; }
+  #prev { background-image: url(../ui/prev.webp); }
+  .btn.home { background-image: url(../ui/home.webp); }
+</style>
+<link rel="stylesheet" href="mobile.css">
+<script src="mobile.js"></script>
+</head>
+<body>
+<main class="viewport">
+  <h1 class="visually-hidden">Prologue</h1>
+  <canvas class="scene" id="scene" role="img" aria-label="Scene"></canvas>
+</main>
+
+<div class="card" id="card" aria-live="polite"><p id="text"></p></div>
+<script>
+// shrink the story text until it fits inside the drawn card
+(function () {
+  const card = document.getElementById('card'), text = document.getElementById('text');
+  if (!card || !text) return;
+  function fit() {
+    const cs = getComputedStyle(card);
+    const room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.min(28, Math.max(16, innerWidth * .021));
+    text.style.fontSize = size + 'px';
+    while (size > 11 && text.scrollHeight > room) { size -= 1; text.style.fontSize = size + 'px'; }
+  }
+  new MutationObserver(fit).observe(text, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
+</script>
+
+<a class="btn home" href="home.html" aria-label="Back to the home page">
+  <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg>
+</a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <span class="count" id="count" aria-hidden="true">1 / 3</span>
+  <button class="btn" id="next" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+
+<script src="../story-data.js"></script>
+<script src="../vendor/gsap.min.js"></script>
+<script>
+const META = {"ball": {"x": 4972, "y": 9, "w": 377, "h": 376}, "cloud-mid": {"x": 2165, "y": 0, "w": 2246, "h": 752}, "cloud-right": {"x": 3603, "y": 0, "w": 2157, "h": 765}, "hill-back": {"x": 651, "y": 975, "w": 4243, "h": 1185}, "mound": {"x": 1359, "y": 1535, "w": 2401, "h": 625}, "hill-right": {"x": 3066, "y": 1120, "w": 2694, "h": 1040}, "tree": {"x": 25, "y": 0, "w": 2232, "h": 2160}, "star1": {"x": 1820, "y": 79, "w": 166, "h": 187}, "star2": {"x": 44, "y": 107, "w": 214, "h": 232}, "star3": {"x": 5621, "y": 293, "w": 143, "h": 159}, "star4": {"x": 2614, "y": 380, "w": 155, "h": 144}, "star5": {"x": 3960, "y": 462, "w": 159, "h": 163}, "star6": {"x": 3090, "y": 765, "w": 150, "h": 148}, "star7": {"x": 1806, "y": 820, "w": 188, "h": 188}, "star8": {"x": 4992, "y": 839, "w": 181, "h": 174}, "star9": {"x": 4024, "y": 1100, "w": 158, "h": 161}, "star10": {"x": 5549, "y": 1236, "w": 170, "h": 170}, "star11": {"x": 795, "y": 1644, "w": 160, "h": 186}, "leaf1": {"x": 1542, "y": 196, "w": 186, "h": 138}, "leaf2": {"x": 44, "y": 354, "w": 193, "h": 147}, "leaf3": {"x": 1297, "y": 462, "w": 214, "h": 146}, "leaf4": {"x": 1760, "y": 1222, "w": 241, "h": 92}, "leaf5": {"x": 1735, "y": 1357, "w": 263, "h": 55}, "leaf6": {"x": 54, "y": 1398, "w": 160, "h": 161}, "leaf7": {"x": 894, "y": 1428, "w": 209, "h": 162}, "leaf8": {"x": 1161, "y": 1754, "w": 167, "h": 174}, "card": {"x": 1171, "y": 547, "w": 1667, "h": 858}};
+const STARS = ["star1", "star2", "star3", "star4", "star5", "star6", "star7", "star8", "star9", "star10", "star11"];
+const W = 5760, H = 2160;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+
+/* Each line: camera centre (x, y) and zoom (1 = the full height of the canvas), plus where the card sits */
+// each line's words and scene description arrive from data/story.json (see story-data.js)
+const LINES = [
+  { cam: { x: 1960, y: 1300, z: 2.6 }, card: 'right' },
+  { cam: { x: 2500, y: 1150, z: 1.35 }, card: 'right' },
+  { cam: { x: 3000, y: 1080, z: 1 }, card: 'centre', big: true },
+];
+portraitLines(LINES);
+
+/* ---- Scene: every drawing is a sprite with its own x/y/rotation/scale/opacity, drawn on one canvas ---- */
+function sprite(name, origin = [0.5, 0.5]) {
+  const m = META[name], im = new Image();
+  im.src = `../pro/${name}.webp`; im.decoding = 'async';
+  return { name, im, m, x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ox: m.w * origin[0], oy: m.h * origin[1] };
+}
+const stars = STARS.map(n => sprite(n));
+const cloudMid = sprite('cloud-mid');
+const ball = sprite('ball');
+const cloudRight = sprite('cloud-right', [0.5, 0]);
+const hillBack = sprite('hill-back'), mound = sprite('mound'), hillRight = sprite('hill-right');
+const wind = [sprite('leaf4'), sprite('leaf5')];
+const tree = sprite('tree', [0.2, 1]);
+const leaves = ['leaf1', 'leaf2', 'leaf3', 'leaf6', 'leaf7', 'leaf8'].map(n => sprite(n));
+const ORDER = [...stars, cloudMid, ball, cloudRight, hillBack, mound, hillRight, ...wind, tree, ...leaves];
+
+const cam = { ...LINES[0].cam };
+let view = { s: 1, tx: 0, ty: 0 }, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+}
+function camera() {
+  const vw = innerWidth, vh = innerHeight, s = Math.max(vh / H, vw / W) * cam.z;
+  let tx = vw / 2 - cam.x * s, ty = vh / 2 - cam.y * s;
+  tx = Math.min(0, Math.max(vw - W * s, tx)); ty = Math.min(0, Math.max(vh - H * s, ty));
+  view = { s, tx, ty };
+}
+const intro = { opacity: 0 }, wash = { opacity: 0 };
+function draw() {
+  camera();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#100e56'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.globalAlpha = intro.opacity;
+  const k = view.s * dpr;
+  for (const p of ORDER) {
+    if (!p.im.complete || !p.im.naturalWidth || p.opacity <= 0) continue;
+    const m = p.m;
+    ctx.setTransform(k, 0, 0, k, view.tx * dpr, view.ty * dpr);
+    ctx.translate(m.x + p.ox + p.x, m.y + p.oy + p.y);
+    if (p.rotation) ctx.rotate(p.rotation * Math.PI / 180);
+    if (p.scale !== 1) ctx.scale(p.scale, p.scale);
+    ctx.globalAlpha = intro.opacity * p.opacity;
+    ctx.drawImage(p.im, -p.ox, -p.oy, m.w, m.h);
+  }
+  if (wash.opacity > 0) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = wash.opacity;
+    ctx.fillStyle = '#f5dc6a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.globalAlpha = 1;
+}
+resize(); addEventListener('resize', () => { resize(); if (index >= 0) placeCard(LINES[index].card, LINES[index].big); });
+gsap.ticker.add(draw);
+gsap.to(intro, { opacity: 1, duration: reduce ? 0 : 1.2 });
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+/* ---- Story card ---- */
+const card = document.getElementById('card'), text = document.getElementById('text');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), count = document.getElementById('count');
+function placeCard(where, big) {
+  card.classList.toggle('big', !!big);
+  card.style.left = card.style.right = card.style.top = card.style.width = '';
+  if (innerWidth < 700) { card.style.left = '16px'; card.style.right = '16px'; card.style.width = 'auto'; card.style.top = '84px'; return; }
+  if (where === 'right') { card.style.right = '6vw'; card.style.top = '16vh'; }
+  else { card.style.left = '50%'; card.style.top = '22vh'; }
+}
+let index = -1, busy = false;
+function show(i, first = false) {
+  if (i >= LINES.length && !busy) return sunrise(); // the last line leads on to screen 2 through the sun
+  if (i < 0 || i >= LINES.length || busy) return;
+  busy = true;
+  const line = LINES[i], dir = i > index ? 1 : -1; index = i;
+  prevBtn.disabled = i === 0; nextBtn.disabled = false;
+  count.textContent = `${i + 1} / ${LINES.length}`;
+  const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+  if (!first && !reduce) tl.to(card, { y: -innerHeight, rotation: -4 * dir, duration: .3, ease: 'power2.in' });
+  tl.add(() => { text.textContent = line.text; placeCard(line.card, line.big); });
+  if (!first) tl.to(cam, { ...line.cam, duration: reduce ? 0.01 : 1.4, ease: 'power2.inOut' }, '<');
+  const xp = line.card === 'centre' && innerWidth >= 700 ? -50 : 0;
+  if (reduce) tl.set(card, { y: 0, rotation: 0, xPercent: xp });
+  else tl.fromTo(card, { y: -innerHeight, rotation: 5, xPercent: xp },
+    { y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(0.6, 0.55)', transformOrigin: '50% 0%' }, first ? 0.4 : '-=0.6');
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+gsap.set(card, { y: -innerHeight });
+// the words are fetched before the first line shows
+(async () => {
+  try {
+    fillLines(LINES, await storyPage('prologue'));
+    show(0, true);
+  } catch (err) {
+    storyFailed(err);
+  }
+})();
+
+/* ---- Ambient life ---- */
+const sine = 'sine.inOut', rand = gsap.utils.random;
+if (!reduce) {
+  // stars twinkle in three groups
+  stars.forEach((p, i) => gsap.fromTo(p, { scale: .82, opacity: .65 }, {
+    scale: 1.25, opacity: 1, duration: [1.5, 2.2, 3][i % 3], ease: sine, yoyo: true, repeat: -1, delay: (i % 3) * .6 + Math.random() * .8 }));
+
+  // clouds drift a little (kept off the top and right edges)
+  gsap.fromTo(cloudMid, { x: -25, y: -10 }, { x: 25, y: 0, duration: 9, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(cloudRight, { x: 0 }, { x: 28, duration: 11, ease: sine, yoyo: true, repeat: -1 });
+
+  // hills wander left and right at random
+  const wander = (p, min, max) => gsap.to(p, { x: rand(min, max), duration: rand(3.5, 7), ease: sine, onComplete: () => wander(p, min, max) });
+  wander(hillBack, -30, 30); wander(mound, -24, 24); wander(hillRight, 0, 30);
+
+  // the whole tree, branches and snake together, sways gently from its roots
+  gsap.fromTo(tree, { rotation: -0.5 }, { rotation: 0.5, duration: 4.5, ease: sine, yoyo: true, repeat: -1 });
+
+  // leaves drift down from the top of the screen, swaying and turning
+  function fall(p, first) {
+    const m = p.m, startX = rand(-200, 2600), dur = rand(16, 24), delay = first ? rand(0, 12) : rand(0, 4);
+    gsap.set(p, { x: startX - m.x, y: -m.y - m.h - 80, rotation: rand(0, 360) });
+    gsap.to(p, { y: H - m.y + 80, duration: dur, delay, ease: 'none', onComplete: () => fall(p) });
+    gsap.to(p, { x: `+=${rand(150, 500)}`, duration: dur / 2, delay, ease: sine, yoyo: true, repeat: 1 });
+    gsap.to(p, { rotation: `+=${rand(-220, 220)}`, duration: dur, delay, ease: 'none' });
+  }
+  leaves.forEach(p => fall(p, true));
+
+  // the hidden sun wanders behind the right cloud
+  const roam = () => gsap.to(ball, { x: rand(-1000, -250), y: rand(0, 180), duration: rand(5, 9), ease: sine, onComplete: roam });
+  roam();
+} else {
+  leaves.forEach(p => { p.opacity = 0; });
+}
+
+/* ---- Easter egg: hovering the right cloud lifts it to show the hidden sun ---- */
+let lifted = false;
+function setLift(on) {
+  if (on === lifted) return; lifted = on;
+  gsap.to(cloudRight, { y: on ? -720 : 0, rotation: on ? -2 : 0, duration: reduce ? .01 : on ? .9 : 1.1, ease: on ? 'power3.out' : 'power2.inOut', overwrite: 'auto' });
+}
+function overCloud(e) {
+  const sx = (e.clientX - view.tx) / view.s, sy = (e.clientY - view.ty) / view.s;
+  return sx > 3603 && sx < 5760 && sy >= 0 && sy < 765;
+}
+function overSun(e) {
+  const sx = (e.clientX - view.tx) / view.s, sy = (e.clientY - view.ty) / view.s, m = ball.m;
+  const cx = m.x + ball.ox + ball.x, cy = m.y + ball.oy + ball.y;
+  return Math.hypot(sx - cx, sy - cy) < m.w / 2 * ball.scale * 0.95;
+}
+canvas.addEventListener('pointermove', e => {
+  if (leaving || e.pointerType !== 'mouse') return;
+  setLift(overCloud(e));
+  canvas.style.cursor = lifted && overSun(e) ? 'pointer' : '';
+});
+canvas.addEventListener('pointerleave', () => { if (!leaving) setLift(false); });
+canvas.addEventListener('pointerup', e => {
+  if (leaving) return;
+  if (lifted && overSun(e)) return sunrise();               // the hidden sun is the way on
+  if (e.pointerType !== 'mouse' && overCloud(e)) setLift(!lifted);
+});
+
+/* ---- Transition: the sun swells past the edges of the screen and becomes the light of screen 2 ---- */
+let leaving = false;
+function sunrise() {
+  if (leaving) return; leaving = true; busy = true;
+  const next = () => { location.href = 'screen2.html#sun'; };
+  if (reduce) return next();
+  canvas.style.cursor = '';
+  gsap.to([card, '.controls', '.home'], { opacity: 0, duration: .4 });
+  setLift(true);
+  gsap.killTweensOf(ball);
+  ORDER.splice(ORDER.indexOf(ball), 1); ORDER.push(ball);   // the sun comes out in front of everything
+  const cover = 2.4 * Math.hypot(innerWidth, innerHeight) / (ball.m.w * view.s);
+  gsap.timeline({ onComplete: next }).timeScale(1.4)
+    .to(ball, { scale: 1.25, duration: .5, ease: 'back.out(3)' }, .3)
+    .to(ball, { scale: cover, duration: 1.5, ease: 'power3.in' }, .85)
+    .to(wash, { opacity: 1, duration: .6, ease: 'power1.in' }, 1.85);
+}
+</script>
+</body>
+</html>

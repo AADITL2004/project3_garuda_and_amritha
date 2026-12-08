@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garuda and Amrita · Kashyapa's Family</title>
+<script>
+  // pages live inside the music player (index.html); opened on their own, they hop into it
+  if (window.top === window) location.replace('index.html#p=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash));
+</script>
+
+<style>
+  @font-face { font-family: "Yatra One"; src: url(../fonts/yatra-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --sky: #d49b5d;
+    --cream: #fff7e6;
+    --red: #9b2a2a;
+    --font-display: "Yatra One", "Georgia", serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sky); color: var(--cream); overflow: hidden; font-family: var(--font-display); }
+  .viewport { position: fixed; inset: 0; overflow: hidden; background: var(--sky); }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Story card: the red panel and zigzag border from the title card */
+  .card {
+    position: fixed; z-index: 5; box-sizing: border-box;
+    width: min(500px, calc(100vw - 32px));
+    border: 30px solid transparent;
+    border-image: url(../pro/card.webp) 175 fill / 30px round;
+    padding: 6px 10px 8px;
+    color: var(--cream); font-size: clamp(18px, 2.1vw, 28px); line-height: 1.35;
+    text-align: center; text-wrap: balance;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+  }
+  .card p { margin: 0; }
+
+  .controls {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--cream); box-sizing: border-box;
+    background: var(--red); color: var(--cream); cursor: pointer; display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+  }
+  .btn:hover:not(:disabled), .btn:focus-visible { transform: scale(1.12); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 18px; min-width: 52px; text-align: center; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .home { position: fixed; z-index: 6; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 46px; height: 46px; }
+  .veil { position: fixed; inset: 0; z-index: 9; background: #100e56; opacity: 0; pointer-events: none; }
+  /* arriving through the prologue's sun: the screen starts washed in its light */
+  .sun-veil { position: fixed; inset: 0; z-index: 9; background: #f5dc6a; opacity: 0; pointer-events: none; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Hand-drawn story card and buttons: the card keeps its drawn shape; the text shrinks to fit inside it */
+  .card { aspect-ratio: 5 / 2; height: auto; border: 0; border-image: none; padding: calc(min(500px, 100vw - 32px) * .07) calc(min(500px, 100vw - 32px) * .08);
+    background: url(../ui/card.webp) center / 100% 100% no-repeat; display: grid; place-items: center; font-size: 26px; }
+  .card { overflow: hidden; min-height: 0; }
+  .card p { width: 100%; }
+  .btn { border: 0; background: var(--red) url(../ui/next.webp) center / 100% 100% no-repeat; }
+  .btn svg { display: none; }
+  #prev { background-image: url(../ui/prev.webp); }
+  .btn.home { background-image: url(../ui/home.webp); }
+</style>
+<link rel="stylesheet" href="mobile.css">
+<script src="mobile.js"></script>
+</head>
+<body>
+<main class="viewport">
+  <h1 class="visually-hidden">Kashyapa's Family</h1>
+  <canvas class="scene" id="scene" role="img" aria-label="Scene"></canvas>
+</main>
+
+<div class="card" id="card" aria-live="polite"><p id="text"></p></div>
+<script>
+// shrink the story text until it fits inside the drawn card
+(function () {
+  const card = document.getElementById('card'), text = document.getElementById('text');
+  if (!card || !text) return;
+  function fit() {
+    const cs = getComputedStyle(card);
+    const room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.min(28, Math.max(16, innerWidth * .021));
+    text.style.fontSize = size + 'px';
+    while (size > 11 && text.scrollHeight > room) { size -= 1; text.style.fontSize = size + 'px'; }
+  }
+  new MutationObserver(fit).observe(text, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
+</script>
+
+<a class="btn home" href="home.html" aria-label="Back to the home page">
+  <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg>
+</a>
+<nav class="controls" aria-label="Story">
+  <button class="btn" id="prev" type="button" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <span class="count" id="count" aria-hidden="true">1 / 6</span>
+  <button class="btn" id="next" type="button" aria-label="Next line"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+<div class="veil" id="veil"></div>
+<div class="sun-veil" id="sunVeil"></div>
+
+<script src="../story-data.js"></script>
+<script src="../vendor/gsap.min.js"></script>
+<script>
+const META = {"hill-left": {"x": -80, "y": 221, "w": 3337, "h": 1939}, "hill-right": {"x": 1526, "y": 264, "w": 4314, "h": 1896}, "hut": {"x": 0, "y": 70, "w": 2054, "h": 2090}, "fire": {"x": 663, "y": 837, "w": 668, "h": 630}, "kashyapa": {"x": 763, "y": 224, "w": 1806, "h": 1936}, "kadru": {"x": 2775, "y": 434, "w": 1248, "h": 1726}, "hand-snake": {"x": 2615, "y": 1005, "w": 392, "h": 133}, "vinata": {"x": 4583, "y": 932, "w": 1099, "h": 1228}, "mound": {"x": 1503, "y": 1443, "w": 2549, "h": 717}, "ridge1": {"x": 1506, "y": 1767, "w": 322, "h": 359, "d": 1}, "ridge2": {"x": 1837, "y": 1517, "w": 466, "h": 302, "d": -1}, "ridge3": {"x": 2440, "y": 1443, "w": 527, "h": 152, "d": 1}, "ridge4": {"x": 2883, "y": 1493, "w": 370, "h": 158, "d": -1}, "ridge5": {"x": 3322, "y": 1665, "w": 360, "h": 132, "d": 1}, "ridge6": {"x": 3694, "y": 1846, "w": 377, "h": 231, "d": 1}, "snake1": {"x": 1914, "y": 1895, "w": 185, "h": 265, "d": 1}, "snake2": {"x": 2033, "y": 1817, "w": 444, "h": 125, "d": -1}, "snake3": {"x": 2116, "y": 2017, "w": 324, "h": 104, "d": -1}, "snake4": {"x": 2341, "y": 1639, "w": 371, "h": 209, "d": 1}, "snake5": {"x": 2565, "y": 1929, "w": 314, "h": 192, "d": 1}, "snake6": {"x": 2581, "y": 1715, "w": 343, "h": 183, "d": 1}, "snake7": {"x": 2889, "y": 1994, "w": 445, "h": 123, "d": 1}, "snake8": {"x": 2954, "y": 1574, "w": 362, "h": 269, "d": 1}, "snake9": {"x": 3011, "y": 1866, "w": 361, "h": 169, "d": -1}, "snake10": {"x": 3390, "y": 1885, "w": 334, "h": 250, "d": -1}, "spark1": {"x": 614, "y": 1296, "w": 30, "h": 27}, "spark2": {"x": 656, "y": 986, "w": 27, "h": 28}, "spark3": {"x": 657, "y": 809, "w": 31, "h": 31}, "spark4": {"x": 786, "y": 1042, "w": 28, "h": 35}, "spark5": {"x": 819, "y": 842, "w": 31, "h": 32}, "spark6": {"x": 953, "y": 1170, "w": 28, "h": 27}, "spark7": {"x": 993, "y": 1410, "w": 28, "h": 29}, "spark8": {"x": 1092, "y": 784, "w": 31, "h": 31}, "spark9": {"x": 1123, "y": 1010, "w": 30, "h": 27}, "spark10": {"x": 1250, "y": 873, "w": 29, "h": 35}, "spark11": {"x": 1277, "y": 1101, "w": 32, "h": 29}, "spark12": {"x": 1323, "y": 1295, "w": 32, "h": 27}, "spark13": {"x": 1371, "y": 833, "w": 31, "h": 36}, "spark14": {"x": 1408, "y": 1010, "w": 27, "h": 34}, "egg1": {"x": 4288, "y": 1888, "w": 250, "h": 272}, "egg2": {"x": 4573, "y": 1874, "w": 263, "h": 286}};
+const W = 5760, H = 2160;
+const PREV_PAGE = 'prologue.html', NEXT_PAGE = 'screen3.html';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+
+/* Each line: camera centre (x, y) and zoom (1 = the full height of the canvas), plus where the card sits */
+// each line's words and scene description arrive from data/story.json (see story-data.js)
+const LINES = [
+  { cam: { x: 1700, y: 1080, z: 1.3 }, card: { x: 2680, y: 230 } },
+  { p: { z: 2.5 }, cam: { x: 4300, y: 1100, z: 1.15 }, card: { x: 5000, y: 300 } },
+  { p: { z: 2.5 }, cam: { x: 4300, y: 950, z: 1.9 }, card: { x: 4650, y: 430 } },
+  { cam: { x: 2880, y: 1080, z: 1 }, card: { x: 2680, y: 60 } },
+  { cam: { x: 2900, y: 1500, z: 1.7 }, card: { x: 2250, y: 950 } },
+  { cam: { x: 4750, y: 1560, z: 1.8 }, card: { x: 4150, y: 1000 } },
+];
+portraitLines(LINES);
+const WIDE = { x: 2880, y: 1080, z: 1 };
+portraitCam(WIDE);
+
+/* ---- Scene: every drawing is a sprite with its own x/y/rotation/scale/opacity, drawn on one canvas.
+        Sprites can hang in a puppet (group) that has its own pivot, used for the entrance and the sway. ---- */
+const images = [];
+function sprite(name, origin = [0.5, 0.5], group = null) {
+  const m = META[name], im = new Image();
+  im.src = `../s2/${name}.webp`; im.decoding = 'async'; images.push(im);
+  return { name, im, m, group, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, ox: m.w * origin[0], oy: m.h * origin[1] };
+}
+// a puppet pivots at the top (hangs on strings) or the base (stands on the stage) of its main drawing
+function puppet(name, from) {
+  const m = META[name];
+  return { x: 0, y: 0, rot: 0, sway: 0, scale: 1, px: m.x + m.w / 2, py: from === 'top' ? m.y : m.y + m.h, from };
+}
+const P = {
+  hillL: puppet('hill-left', 'bottom'), hillR: puppet('hill-right', 'bottom'), mound: puppet('mound', 'bottom'),
+  snakes: puppet('mound', 'bottom'), hut: puppet('hut', 'bottom'),
+  kash: puppet('kashyapa', 'top'), kadru: puppet('kadru', 'top'), vinata: puppet('vinata', 'top'), eggs: puppet('egg1', 'bottom'),
+};
+P.eggs.px = 4562; // between the two eggs
+
+const hillL = sprite('hill-left', [.5, .5], P.hillL), hillR = sprite('hill-right', [.5, .5], P.hillR);
+const mound = sprite('mound', [.5, 1], P.mound);
+const ridge = [1, 2, 3, 4, 5, 6].map(i => sprite(`ridge${i}`, [.5, .8], P.mound));
+const snakes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => sprite(`snake${i}`, [.5, .7], P.snakes));
+const hut = sprite('hut', [.5, 1], P.hut);
+const fire = sprite('fire', [.5, .97], P.hut);
+const sparks = Array.from({ length: 14 }, (_, i) => sprite(`spark${i + 1}`, [.5, .5], P.hut));
+const kash = sprite('kashyapa', [.5, 1], P.kash);
+const kadru = sprite('kadru', [.5, 1], P.kadru);
+const handSnake = sprite('hand-snake', [.73, .6], P.kadru);
+const vinata = sprite('vinata', [.5, 1], P.vinata);
+const eggs = [sprite('egg1', [.5, 1], P.eggs), sprite('egg2', [.5, 1], P.eggs)];
+// back to front, matching the painting
+const ORDER = [hillL, hillR, mound, ...ridge, ...snakes, hut, fire, ...sparks, kash, kadru, handSnake, vinata, ...eggs];
+
+const cam = { ...WIDE };
+let view = { s: 1, tx: 0, ty: 0 }, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+}
+function viewFor(c) { return mobileView(c, W, H); }
+function camera() { view = viewFor(cam); }
+const fade = { opacity: 0 };
+function draw() {
+  camera();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#d49b5d'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = view.s * dpr;
+  for (const p of ORDER) {
+    if (!p.im.complete || !p.im.naturalWidth || p.opacity <= 0) continue;
+    const m = p.m, g = p.group;
+    ctx.setTransform(k, 0, 0, k, view.tx * dpr, view.ty * dpr);
+    if (g) {
+      ctx.translate(g.px + g.x, g.py + g.y);
+      const r = g.rot + g.sway; if (r) ctx.rotate(r * Math.PI / 180);
+      if (g.scale !== 1) ctx.scale(g.scale, g.scale);
+      ctx.translate(-g.px, -g.py);
+    }
+    ctx.translate(m.x + p.ox + p.x, m.y + p.oy + p.y);
+    if (p.rotation) ctx.rotate(p.rotation * Math.PI / 180);
+    if (p.scaleX !== 1 || p.scaleY !== 1) ctx.scale(p.scaleX, p.scaleY);
+    ctx.globalAlpha = fade.opacity * p.opacity;
+    ctx.drawImage(p.im, -p.ox, -p.oy, m.w, m.h);
+  }
+}
+resize(); addEventListener('resize', () => { resize(); if (index >= 0) placeCard(LINES[index]); });
+gsap.ticker.add(draw);
+
+/* ---- Story card ---- */
+const card = document.getElementById('card'), text = document.getElementById('text');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), count = document.getElementById('count');
+// the card hangs over a patch of sky chosen for each line (a point on the painting), kept on screen
+function placeCard(line) {
+  card.style.left = card.style.right = card.style.top = card.style.width = '';
+  if (innerWidth < 700) { card.style.left = '16px'; card.style.right = '16px'; card.style.width = 'auto'; card.style.top = '84px'; return; }
+  const v = viewFor(line.cam), cw = card.offsetWidth;
+  const left = Math.min(innerWidth - cw - 16, Math.max(16, line.card.x * v.s + v.tx - cw / 2));
+  const top = Math.min(innerHeight * 0.45, Math.max(76, line.card.y * v.s + v.ty));
+  card.style.left = left + 'px'; card.style.top = top + 'px';
+}
+function go(url) {
+  if (!url) return;
+  if (reduce) { location.href = url; return; }
+  gsap.to('#veil', { opacity: 1, duration: .35, ease: 'power1.in', onComplete: () => { location.href = url; } });
+}
+let index = -1, busy = false;
+function show(i, first = false) {
+  if (busy) return;
+  if (i < 0) return go(PREV_PAGE);
+  if (i >= LINES.length) return go(NEXT_PAGE);
+  busy = true;
+  const line = LINES[i], dir = i > index ? 1 : -1; index = i;
+  prevBtn.disabled = i === 0 && !PREV_PAGE; nextBtn.disabled = i === LINES.length - 1 && !NEXT_PAGE;
+  count.textContent = `${i + 1} / ${LINES.length}`;
+  const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+  if (!first && !reduce) tl.to(card, { y: -innerHeight, rotation: -4 * dir, duration: .3, ease: 'power2.in' });
+  tl.add(() => { text.textContent = line.text; placeCard(line); });
+  tl.to(cam, { ...line.cam, duration: reduce ? 0.01 : 1.4, ease: 'power2.inOut' }, '<');
+    if (reduce) tl.set(card, { y: 0, rotation: 0 });
+  else tl.fromTo(card, { y: -innerHeight, rotation: 5 },
+    { y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(0.6, 0.55)', transformOrigin: '50% 0%' }, '-=0.6');
+  if (i === 3) bless(); // the sage's boon: the fire leaps
+  aside(i === 4);       // Kashyapa steps out of the way to show the thousand snakes
+}
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+addEventListener('keydown', e => {
+  if (index < 0) return;
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+});
+addEventListener('pageshow', () => gsap.set('#veil', { opacity: 0 }));
+gsap.set(card, { y: -innerHeight });
+
+/* ---- Puppet-theatre entrance: the land springs up from below, the people drop in on their strings ---- */
+const land = [P.hillL, P.hillR, P.mound, P.snakes, P.hut, P.eggs];
+const people = [P.kash, P.kadru, P.vinata];
+const sunVeil = document.getElementById('sunVeil');
+if (location.hash === '#sun') { sunVeil.style.opacity = 1; fade.opacity = 1; history.replaceState(null, '', location.pathname); }
+function intro() {
+  gsap.to(fade, { opacity: 1, duration: reduce ? 0 : .5 });
+  gsap.to(sunVeil, { opacity: 0, duration: reduce ? 0 : 1.4, ease: 'power1.out', delay: .15 });
+  if (reduce) { show(0, true); ambient(); return; }
+  land.forEach(g => { g.y = 1900; });
+  people.forEach(g => { g.y = -2600; });
+  const tl = gsap.timeline({ onComplete: () => { ambient(); show(0, true); } }); tl.timeScale(1.5); // a quicker entrance
+  const spring = (g, at, tilt) => {
+    tl.to(g, { y: 0, duration: 1.5, ease: 'elastic.out(0.55, 0.6)' }, at)
+      .fromTo(g, { rot: tilt }, { rot: 0, duration: 1.6, ease: 'elastic.out(0.6, 0.5)' }, at);
+  };
+  const drop = (g, at, swing) => {
+    tl.to(g, { y: 0, duration: 1.7, ease: 'elastic.out(0.6, 0.55)' }, at)
+      .fromTo(g, { rot: swing }, { rot: 0, duration: 2, ease: 'elastic.out(0.7, 0.45)' }, at);
+  };
+  spring(P.hillL, 0.2, 1.2); spring(P.hillR, 0.36, -1.2); spring(P.mound, 0.52, 1.2);
+  spring(P.hut, 0.68, -1.5); spring(P.snakes, 0.84, 1.5);
+  drop(P.kash, 1.3, 4); drop(P.kadru, 1.5, -4); drop(P.vinata, 1.7, 4);
+  spring(P.eggs, 2.1, -3);
+  tl.to({}, { duration: 0.2 });
+}
+// the drawings decode while the story's words are fetched; the scene starts once both are ready
+(async () => {
+  try {
+    const drawings = Promise.race([
+      Promise.all(images.map(i => i.decode().catch(() => {}))),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    const [page] = await Promise.all([storyPage('screen2'), drawings]);
+    fillLines(LINES, page);
+    requestAnimationFrame(intro);
+  } catch (err) {
+    storyFailed(err);
+  }
+})();
+
+/* ---- Ambient life ---- */
+const sine = 'sine.inOut', rand = gsap.utils.random;
+const FIRE = { x0: 790, x1: 1200, y: 1060 }; // where sparks leave the flames
+function ambient() {
+  if (reduce) return;
+  // hills and the mound wander left and right at random
+  const wander = (g, min, max) => gsap.to(g, { x: rand(min, max), duration: rand(3.5, 7), ease: sine, onComplete: () => wander(g, min, max) });
+  wander(P.hillL, -30, 30); wander(P.hillR, -30, 30); wander(P.mound, -12, 12);
+
+  // snakes slither along the way they face: the ones on the ridge slow and small (far),
+  // the ones on the slope quicker and bigger (near), so the two layers read at different depths
+  const slither = (p, reach, dur, tilt) => {
+    const d = p.m.d;
+    gsap.fromTo(p, { x: -reach * d * 0.5 }, { x: reach * d * 0.5, duration: dur, ease: sine, yoyo: true, repeat: -1, delay: rand(0, dur) });
+    gsap.fromTo(p, { rotation: -tilt, y: -reach * 0.08 }, { rotation: tilt, y: reach * 0.08, duration: dur / 2, ease: sine, yoyo: true, repeat: -1, delay: rand(0, dur) });
+  };
+  ridge.forEach(p => slither(p, rand(16, 24), rand(3, 4.2), 1.2));
+  snakes.forEach(p => slither(p, rand(40, 60), rand(1.8, 2.6), 2.5));
+
+  // fire flickers from its base
+  const flick = () => gsap.to(fire, { scaleY: rand(.92, 1.08), scaleX: rand(.97, 1.03), rotation: rand(-1.2, 1.2), duration: rand(.18, .4), ease: sine, onComplete: flick });
+  flick();
+
+  // sparks rise out of the fire, drift and fade, then start again
+  function rise(p, first) {
+    const m = p.m, sx = rand(FIRE.x0, FIRE.x1), sy = FIRE.y + rand(-40, 60);
+    const dur = rand(2.6, 4.2), delay = first ? rand(0, 4) : rand(0, 1.2);
+    gsap.set(p, { x: sx - m.x - m.w / 2, y: sy - m.y - m.h / 2, opacity: 0, scaleX: 1, scaleY: 1 });
+    gsap.to(p, { y: `-=${rand(450, 850)}`, duration: dur, delay, ease: 'power1.out', onComplete: () => rise(p) });
+    gsap.to(p, { x: `+=${rand(-90, 90)}`, duration: dur / 2, delay, ease: sine, yoyo: true, repeat: 1 });
+    gsap.to(p, { keyframes: { opacity: [0, 1, 1, 0], ease: 'none' }, duration: dur, delay });
+    gsap.to(p, { scaleX: .5, scaleY: .5, duration: dur, delay, ease: 'power1.in' });
+  }
+  sparks.forEach(p => rise(p, true));
+
+  // the sage blesses with a slow sway; the sisters lean, Kadru proud, Vinata over her eggs
+  gsap.fromTo(P.kash, { sway: -0.6 }, { sway: 0.6, duration: 3.6, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.kadru, { sway: 0.5 }, { sway: -0.5, duration: 4.2, ease: sine, yoyo: true, repeat: -1 });
+  gsap.fromTo(P.vinata, { sway: -1.2 }, { sway: 0.4, duration: 3.8, ease: sine, yoyo: true, repeat: -1 });
+
+  // the snake in Kadru's hand wriggles
+  gsap.fromTo(handSnake, { rotation: -7 }, { rotation: 6, duration: .9, ease: sine, yoyo: true, repeat: -1 });
+
+  // the eggs wobble now and then, as if something inside is stirring
+  eggs.forEach((p, i) => {
+    gsap.timeline({ repeat: -1, repeatDelay: rand(1.5, 3.5), delay: 1 + i * 1.3 })
+      .to(p, { rotation: 4, duration: .22, ease: 'sine.out' })
+      .to(p, { rotation: -3.5, duration: .3, ease: sine })
+      .to(p, { rotation: 2, duration: .26, ease: sine })
+      .to(p, { rotation: 0, duration: .4, ease: 'elastic.out(1, .4)' });
+  });
+}
+
+/* Kashyapa, a puppet on strings, hops off to the left to reveal the snakes behind him, and back again */
+let isAside = false;
+function aside(on) {
+  if (on === isAside) return; isAside = on;
+  const d = reduce ? 0.01 : 1.7;
+  gsap.to(P.kash, { x: on ? -1500 : 0, duration: d, ease: 'power2.inOut', overwrite: 'auto' });
+  if (reduce) return;
+  gsap.to(P.kash, { keyframes: { y: [0, -110, 0, -90, 0], ease: 'sine.inOut' }, duration: d });
+  gsap.to(P.kash, { keyframes: { rot: [0, on ? -5 : 5, 0, on ? -4 : 4, 0], ease: 'sine.inOut' }, duration: d });
+}
+
+/* On the boon line the fire leaps and throws up a burst of sparks */
+function bless() {
+  if (reduce) return;
+  gsap.fromTo(fire, { scaleY: 1 }, { scaleY: 1.25, scaleX: 1.08, duration: .35, ease: 'power2.out', yoyo: true, repeat: 1, delay: .6 });
+  gsap.fromTo(P.kash, { y: 0 }, { y: -30, duration: .45, ease: 'power2.out', yoyo: true, repeat: 1, delay: .5 });
+}
+</script>
+</body>
+</html>
