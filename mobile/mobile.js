@@ -51,8 +51,12 @@ addEventListener('resize', () => { if (PORTRAIT() !== IS_PORTRAIT) location.relo
   let sx = null, sy = 0, idle;
   const press = id => { const b = document.getElementById(id); if (b && !b.disabled) b.click(); };
   const hint = document.createElement('div');
-  hint.className = 'taphint'; hint.textContent = 'Tap to continue';
-  addEventListener('DOMContentLoaded', () => document.body.appendChild(hint));
+  hint.className = 'taphint';
+  addEventListener('DOMContentLoaded', () => {
+    // in the reading language: story-data.js has loaded by now
+    hint.textContent = typeof uiText === 'function' ? uiText('tap') : 'Tap to continue';
+    document.body.appendChild(hint);
+  });
   function nudge() {
     hint.classList.remove('on'); clearTimeout(idle);
     idle = setTimeout(() => {

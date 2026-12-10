@@ -109,7 +109,7 @@
     } catch (err) {
       console.error(err);
       list.replaceChildren(Object.assign(document.createElement('li'), {
-        className: 'cast-note', textContent: 'The characters couldn’t load. Refresh the page to try again.' }));
+        className: 'cast-note', textContent: uiText('castFailed') }));
       list.firstChild.setAttribute('role', 'alert');
     } finally {
       list.removeAttribute('aria-busy');
