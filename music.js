@@ -4,7 +4,8 @@
    - Music streams and loops with no gap: two players take turns, crossfading at the loop point.
    - Voice-over reads each story card aloud as it appears (the browser's own voice for now).
    - While the voice-over speaks, the music dips to a quieter level and comes back up when it stops.
-   - Settings (top right): voice-over volume and speed, music volume, playback speed, bionic reading. They are remembered. */
+   - Settings (top right): language (English, Hindi, Marathi), voice-over volume and speed, music volume, playback speed,
+     bionic reading. They are remembered. */
 (function () {
   const script = document.currentScript;
   const SRC = script.dataset.src;                                  // the mp3
@@ -14,10 +15,12 @@
 
   /* ---- settings, remembered between visits ---- */
   const KEY = 'garuda-settings';
-  const DEFAULTS = { voiceVol: 0.8, voiceRate: 1, musicVol: 0.6, speed: 1, bionic: 0 };
+  const DEFAULTS = { lang: 'en', voiceVol: 0.8, voiceRate: 1, musicVol: 0.6, speed: 1, bionic: 0 };
   const S = { ...DEFAULTS };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  if (!['en', 'hi', 'mr'].includes(S.lang)) S.lang = 'en';
+  document.documentElement.lang = S.lang;
 
   const frame = document.getElementById('story');
 
@@ -45,13 +48,21 @@
     try { if (w && w.gsap) w.gsap.globalTimeline.timeScale(S.speed); } catch (e) {}
   }
 
-  /* ---- voice-over: read each story card aloud as its words change ---- */
+  /* ---- voice-over: read each story card aloud as its words change, in the reading language ----
+     English prefers an Indian English voice. Hindi uses a Hindi (hi-IN) voice. Marathi uses a Marathi (mr-IN) voice,
+     and if the browser has none, a Hindi voice, which reads the same Devanagari letters. */
   const synth = window.speechSynthesis;
-  let voice = null, lastLine = '';
+  const SPEECH_LANG = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' };
+  let voice = null, voiceFits = true, lastLine = '', panelReady = false;
   function pickVoice() {
     if (!synth) return;
-    const vs = synth.getVoices();
-    voice = vs.find(v => /en[-_]IN/i.test(v.lang)) || vs.find(v => /en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+    const vs = synth.getVoices(), find = re => vs.find(v => re.test(v.lang));
+    if (S.lang === 'hi') voice = find(/^hi\b/i);
+    else if (S.lang === 'mr') voice = find(/^mr\b/i) || find(/^hi\b/i);
+    else voice = find(/^en[-_]IN/i) || find(/^en[-_]GB/i) || find(/^en/i);
+    voice = voice || null;
+    voiceFits = !!voice || S.lang === 'en' || !vs.length;
+    if (panelReady) paintVoiceNote();          // the settings panel is built further down
   }
   if (synth) { pickVoice(); synth.addEventListener && synth.addEventListener('voiceschanged', pickVoice); }
   function speak(text) {
@@ -60,6 +71,7 @@
     lastLine = text;
     if (!text || S.voiceVol <= 0) return;
     const u = new SpeechSynthesisUtterance(text);
+    u.lang = SPEECH_LANG[S.lang];
     if (voice) { u.voice = voice; u.lang = voice.lang; }
     u.volume = S.voiceVol; u.rate = S.voiceRate;
     synth.speak(u);
@@ -160,15 +172,22 @@
   /* ---- bionic reading: the first part of each word in bold, to guide the eye along the line ----
      The story pages keep their own words; this only wraps the start of each word in <b> while it is turned on. */
   const BIONIC_CSS = '.bionic b { font-weight: 700; -webkit-text-stroke: .035em currentColor; } .bionic { letter-spacing: .01em; }';
+  // Hindi and Marathi words are counted in whole letters with their vowel signs (क + ि = कि), never split inside one,
+  // and never just after a virama (्), so a joined letter like क्ष stays whole
+  const graphemes = window.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const splitLetters = w => graphemes ? [...graphemes.segment(w)].map(g => g.segment) : w.match(/\P{M}\p{M}*/gu) || [];
   function bionicHTML(text) {
     const esc = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     return text.split(/(\s+)/).map(part => {
-      const m = part.match(/^([^\p{L}]*)([\p{L}’'-]+)(.*)$/u);
+      const m = part.match(/^([^\p{L}]*)([\p{L}\p{M}\u200C\u200D’'-]+)(.*)$/u);
       if (!m) return esc(part);
-      const word = m[2], letters = word.replace(/[’'-]/g, '').length;
+      const word = m[2], parts = splitLetters(word);
+      const letters = parts.filter(g => /\p{L}/u.test(g)).length;
       const n = letters <= 3 ? 1 : Math.ceil(letters / 2);
-      let i = 0, k = 0; while (k < n && i < word.length) { if (/\p{L}/u.test(word[i])) k++; i++; }
-      return esc(m[1]) + '<b>' + esc(word.slice(0, i)) + '</b>' + esc(word.slice(i)) + esc(m[3]);
+      let i = 0, k = 0;
+      while (i < parts.length && (k < n || /\u094D[\u200C\u200D]?$/.test(parts[i - 1] || ''))) { if (/\p{L}/u.test(parts[i])) k++; i++; }
+      const head = parts.slice(0, i).join('');
+      return esc(m[1]) + '<b>' + esc(head) + '</b>' + esc(word.slice(head.length)) + esc(m[3]);
     }).join('');
   }
   // the blocks of reading text on a page: the story card, the story pages' paragraphs, the characters panel
@@ -205,6 +224,8 @@
   const style = document.createElement('style');
   style.textContent = `
     @font-face { font-family: "Yatra One"; src: url("${BASE}fonts/yatra-one-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Yatra One"; src: url("${BASE}fonts/yatra-one-devanagari-400-normal.woff2") format("woff2"); font-display: swap;
+      unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
     .set-btn { position: fixed; z-index: 21; top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px));
       width: 46px; height: 46px; border-radius: 50%; border: 0; box-sizing: border-box; padding: 0;
       background: #9b2a2a url("${BASE}ui/settings.webp") center / 100% 100% no-repeat; color: #fff7e6; cursor: pointer; display: grid; place-items: center;
@@ -233,6 +254,12 @@
     .set-note { margin: 2px 0 0; font-size: 12px; opacity: .75; font-family: Georgia, serif; }
     .set-check { display: flex; align-items: center; gap: 10px; font-size: 15px; min-height: 34px; cursor: pointer; }
     .set-check input { width: 20px; height: 20px; margin: 0; accent-color: #f8e25a; cursor: pointer; }
+    .set-langs { display: flex; gap: 6px; margin: 4px 0 2px; border: 0; padding: 0; }
+    .set-langs label { flex: 1; position: relative; cursor: pointer; }
+    .set-langs input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .set-langs span { display: block; text-align: center; font-size: 15px; padding: 4px 4px 5px; border: 2px solid #fff7e6; border-radius: 999px; }
+    .set-langs input:checked + span { background: #f8e25a; border-color: #f8e25a; color: #5a0b0b; }
+    .set-langs input:focus-visible + span { outline: 3px solid #f8e25a; outline-offset: 3px; }
     .set-reset { margin-top: 12px; font: inherit; font-size: 13px; color: #fff7e6; background: transparent; border: 2px solid #fff7e6; border-radius: 999px; padding: 3px 12px 4px; cursor: pointer; }
     @media (orientation: landscape) and (max-height: 520px) { .set-btn { width: 38px; height: 38px; } .set-panel { top: 62px; } }
     @media (prefers-reduced-motion: reduce) { .set-btn, .set-btn svg, .set-panel { transition: none; } }`;
@@ -244,27 +271,73 @@
   btn.setAttribute('aria-label', 'Settings'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'set-panel');
   btn.innerHTML = '';   // the hand-drawn settings icon is the button's background
 
+  // the panel's own words, in the reading language
+  const WORDS = {
+    en: { settings: 'Settings', language: 'Language', voice: 'Voice-over', music: 'Background music', playback: 'Playback',
+          volume: 'Volume', speed: 'Speed', reading: 'Reading', bionic: 'Bionic reading', reset: 'Reset',
+          playbackNote: 'How fast the animations and transitions play.',
+          bionicNote: 'Bolds the start of each word to guide your eye along the line.',
+          noVoice: 'This browser has no voice for read-aloud.', noLangVoice: '' },
+    hi: { settings: 'सेटिंग्स', language: 'भाषा', voice: 'वॉइस-ओवर', music: 'पार्श्व संगीत', playback: 'प्लेबैक',
+          volume: 'आवाज़', speed: 'गति', reading: 'पढ़ना', bionic: 'बायोनिक रीडिंग', reset: 'रीसेट',
+          playbackNote: 'एनिमेशन और बदलाव कितनी तेज़ी से चलें।',
+          bionicNote: 'हर शब्द का शुरुआती हिस्सा मोटा करता है, ताकि नज़र पंक्ति पर आसानी से चले।',
+          noVoice: 'इस ब्राउज़र में पढ़कर सुनाने के लिए कोई आवाज़ नहीं है।',
+          noLangVoice: 'इस ब्राउज़र में हिंदी आवाज़ नहीं मिली, इसलिए वॉइस-ओवर शायद न चले। Chrome या Edge आज़माएँ।' },
+    mr: { settings: 'सेटिंग्ज', language: 'भाषा', voice: 'व्हॉइस-ओव्हर', music: 'पार्श्वसंगीत', playback: 'प्लेबॅक',
+          volume: 'आवाज', speed: 'वेग', reading: 'वाचन', bionic: 'बायोनिक रीडिंग', reset: 'रीसेट',
+          playbackNote: 'अ‍ॅनिमेशन आणि बदल किती वेगाने चालावेत.',
+          bionicNote: 'प्रत्येक शब्दाचा सुरुवातीचा भाग ठळक करते, जेणेकरून नजर ओळीवरून सहज फिरेल.',
+          noVoice: 'या ब्राउझरमध्ये वाचून दाखवण्यासाठी आवाज नाही.',
+          noLangVoice: 'या ब्राउझरमध्ये मराठी किंवा हिंदी आवाज सापडला नाही, त्यामुळे व्हॉइस-ओव्हर कदाचित चालणार नाही. Chrome किंवा Edge वापरून पाहा.' },
+  };
+  const W = k => WORDS[S.lang][k] ?? WORDS.en[k];
+  // each language is named in its own script, so a reader can always find theirs
+  const LANGS = [['en', 'English', 'English'], ['hi', 'हिन्दी', 'Hindi'], ['mr', 'मराठी', 'Marathi']];
+
   // each slider: [setting, label, min, max, step, how to show the value]
   const pct = v => Math.round(v * 100) + '%', times = v => v.toFixed(2).replace(/0$/, '') + '×';
-  const SECTIONS = [
-    ['Voice-over', [['voiceVol', 'Volume', 0, 1, .05, pct], ['voiceRate', 'Speed', .5, 2, .05, times]],
-      synth ? '' : 'This browser has no voice for read-aloud.'],
-    ['Background music', [['musicVol', 'Volume', 0, 1, .05, pct]], ''],
-    ['Playback', [['speed', 'Speed', .5, 2, .05, times]], 'How fast the animations and transitions play.'],
+  const sections = () => [
+    [W('voice'), [['voiceVol', W('volume'), 0, 1, .05, pct], ['voiceRate', W('speed'), .5, 2, .05, times]],
+      synth ? '<span data-voice-note></span>' : W('noVoice')],
+    [W('music'), [['musicVol', W('volume'), 0, 1, .05, pct]], ''],
+    [W('playback'), [['speed', W('speed'), .5, 2, .05, times]], W('playbackNote')],
   ];
   const panel = document.createElement('div');
-  panel.className = 'set-panel'; panel.id = 'set-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Settings');
-  panel.innerHTML = '<h2>Settings</h2>' + SECTIONS.map(([title, rows, note]) =>
-    `<h3>${title}</h3>` + rows.map(([k, label, min, max, step]) =>
-      `<label class="set-row"><span>${label}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" aria-label="${title} ${label.toLowerCase()}"><output data-o="${k}"></output></label>`).join('')
-    + (note ? `<p class="set-note">${note}</p>` : '')).join('')
-    + '<h3>Reading</h3><label class="set-check"><input type="checkbox" data-k="bionic"><span>Bionic reading</span></label>'
-    + '<p class="set-note">Bolds the start of each word to guide your eye along the line.</p>'
-    + '<button class="set-reset" type="button">Reset</button>';
+  panel.className = 'set-panel'; panel.id = 'set-panel'; panel.setAttribute('role', 'dialog');
+  function build() {
+    panel.setAttribute('aria-label', W('settings'));
+    btn.setAttribute('aria-label', W('settings'));
+    panel.innerHTML = `<h2>${W('settings')}</h2>`
+      + `<h3 id="set-lang-h">${W('language')}</h3><div class="set-langs" role="radiogroup" aria-labelledby="set-lang-h">`
+      + LANGS.map(([code, name, english]) =>
+          `<label lang="${code}"><input type="radio" name="set-lang" data-k="lang" value="${code}" aria-label="${name === english ? name : name + ' (' + english + ')'}"><span>${name}</span></label>`).join('')
+      + '</div>'
+      + sections().map(([title, rows, note]) =>
+        `<h3>${title}</h3>` + rows.map(([k, label, min, max, step]) =>
+          `<label class="set-row"><span>${label}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" aria-label="${title}: ${label}"><output data-o="${k}"></output></label>`).join('')
+        + (note ? `<p class="set-note">${note}</p>` : '')).join('')
+      + `<h3>${W('reading')}</h3><label class="set-check"><input type="checkbox" data-k="bionic"><span>${W('bionic')}</span></label>`
+      + `<p class="set-note">${W('bionicNote')}</p>`
+      + `<button class="set-reset" type="button">${W('reset')}</button>`;
+    panel.querySelector('.set-reset').addEventListener('click', () => {
+      Object.assign(S, DEFAULTS, { lang: S.lang }); paint(); Object.keys(S).forEach(apply); save();   // the language stays
+    });
+    paintVoiceNote();
+  }
+  // under the voice-over sliders: say so if the browser has no voice for the chosen language
+  function paintVoiceNote() {
+    const note = panel.querySelector('[data-voice-note]');
+    if (!note) return;
+    note.textContent = voiceFits ? '' : W('noLangVoice');
+    note.parentElement.hidden = voiceFits;
+  }
+  build(); panelReady = true;
   document.body.append(panel, btn);
 
-  const FMT = {}; SECTIONS.forEach(([, rows]) => rows.forEach(([k, , , , , f]) => { FMT[k] = f; }));
+  const FMT = {}; sections().forEach(([, rows]) => rows.forEach(([k, , , , , f]) => { FMT[k] = f; }));
   function paint() {
+    panel.querySelectorAll('input[type=radio]').forEach(inp => { inp.checked = S[inp.dataset.k] === inp.value; });
     panel.querySelectorAll('input[type=checkbox]').forEach(inp => { inp.checked = !!S[inp.dataset.k]; });
     panel.querySelectorAll('input[type=range]').forEach(inp => {
       const k = inp.dataset.k; inp.value = S[k];
@@ -281,17 +354,27 @@
     if (k === 'speed') applySpeed();
     if (k === 'bionic') { try { bionicPage(frame.contentDocument, frame.contentWindow); } catch (e) {} }
   }
+  // a new language: the panel and the voice switch over, and the story page reloads with its words in that language
+  function setLang(lang) {
+    if (lang === document.documentElement.lang) return;
+    document.documentElement.lang = lang;
+    if (synth) synth.cancel();
+    lastLine = '';
+    pickVoice(); build(); paint();
+    const first = panel.querySelector(`input[value="${lang}"]`); first && first.focus({ preventScroll: true });
+    try { frame.contentWindow.location.reload(); } catch (e) {}
+  }
   panel.addEventListener('input', e => {
     const k = e.target.dataset && e.target.dataset.k; if (!k) return;
-    S[k] = e.target.type === 'checkbox' ? (e.target.checked ? 1 : 0) : +e.target.value; paint(); apply(k); save();
+    const t = e.target.type;
+    S[k] = t === 'checkbox' ? (e.target.checked ? 1 : 0) : t === 'radio' ? e.target.value : +e.target.value;
+    save(); paint(); apply(k);
+    if (k === 'lang') setLang(S.lang);
   });
   // once a voice slider is let go, say the current line again so the change can be heard
   panel.addEventListener('change', e => {
     const k = e.target.dataset && e.target.dataset.k;
     if ((k === 'voiceVol' || k === 'voiceRate') && lastLine) speak(lastLine);
-  });
-  panel.querySelector('.set-reset').addEventListener('click', () => {
-    Object.assign(S, DEFAULTS); paint(); Object.keys(S).forEach(apply); save();
   });
   function setOpen(on) {
     panel.classList.toggle('on', on);

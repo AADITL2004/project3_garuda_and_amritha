@@ -17,7 +17,7 @@ Folders:
 - art/ home page drawings · pro/ prologue drawings + story card
 - s2/ … s14/ drawings for screens 2–14
 - ui/ the hand-drawn story card, story-page panel, buttons and the character portraits for the home page's characters panel
-- fonts/ Yatra One · vendor/ gsap.min.js
+- fonts/ Yatra One (Latin letters, and Devanagari letters for Hindi and Marathi) · vendor/ gsap.min.js
 - mobile/ the phone pages + mobile.js / mobile.css
 - audio/music.mp3 the background music · music.js the player, voice-over and the settings panel
 - mudra.js the mudra camera · mp/ hand tracking files and the two mudra guide pictures
@@ -43,6 +43,14 @@ raises one finger (Kadru's word) and then makes a thumb-up fist on a flat palm (
 Saying no, or having no camera, plays the line as normal. Hand tracking is MediaPipe Hands, served from mp/
 (model files end in .wasm so any static host serves them) and runs in the browser: nothing is recorded or sent.
 The camera only works over https (GitHub Pages is) or on localhost.
+
+Languages: the story can be read and heard in English, Hindi (हिन्दी) or Marathi (मराठी), chosen at the top of the
+settings panel. The story cards, story pages, page titles, characters panel, the settings panel itself and the voice-over
+all switch; the page reloads in the new language and the choice is remembered. The translations sit in story.xlsx, in a
+Hindi and a Marathi column beside each English text column (an empty cell shows the English). Hindi uses a Hindi
+(hi-IN) voice; Marathi uses a Marathi (mr-IN) voice where the device has one, and a Hindi voice otherwise. If the browser
+has neither, the panel says so. Chrome, Edge and Android have Hindi voices; Edge and Android also have Marathi.
+The scene descriptions for screen readers and the portrait descriptions stay in English.
 
 Settings button: top right on every page. It opens sliders for voice-over volume and speed,
 background music volume, and playback speed (how fast the animations and transitions run), and a Bionic reading
