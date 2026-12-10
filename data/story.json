@@ -3,350 +3,514 @@
   "pages": {
     "prologue": {
       "title": "Prologue",
+      "title_hi": "प्रस्तावना",
+      "title_mr": "प्रस्तावना",
       "kind": "scene",
       "lines": [
         {
           "text": "There was a time when snakes didn't have a forked tongue.",
+          "text_hi": "एक समय था जब साँपों की जीभ दो हिस्सों में बँटी नहीं थी।",
+          "text_mr": "एक काळ असा होता, जेव्हा सापांची जीभ दुभंगलेली नव्हती.",
           "scene": "A dark blue night painted in Madhubani style, with white patterned hills and swirls. A green serpent with a slender forked tongue weaves across the scene."
         },
         {
           "text": "But it all changed because of two sisters, a chase for immortality and a bird in ancient India.",
+          "text_hi": "लेकिन प्राचीन भारत में दो बहनों, अमरता की एक खोज और एक पक्षी की वजह से सब कुछ बदल गया।",
+          "text_mr": "पण प्राचीन भारतातील दोन बहिणी, अमरत्वाचा एक शोध आणि एक पक्षी यांच्यामुळे सगळं बदललं.",
           "scene": "The patterned night landscape again, with the serpent coiled among the white swirling hills, hinting at the story to come."
         },
         {
           "text": "This is that story.",
+          "text_hi": "यह वही कहानी है।",
+          "text_mr": "ही तीच गोष्ट आहे.",
           "scene": "The night scene settles, the serpent resting among the hills, as the story is about to begin."
         }
       ]
     },
     "screen2": {
       "title": "Kashyapa's Family",
+      "title_hi": "कश्यप का परिवार",
+      "title_mr": "कश्यपांचे कुटुंब",
       "kind": "scene",
       "lines": [
         {
           "text": "Eons ago, at the beginning of the world, there was a great sage. Kashyapa.",
+          "text_hi": "युगों पहले, सृष्टि के आरंभ में, एक महान ऋषि थे। कश्यप।",
+          "text_mr": "युगांपूर्वी, सृष्टीच्या आरंभी, एक महान ऋषी होते. कश्यप.",
           "scene": "Kashyapa, an old sage with a long grey beard and a patterned white shawl, stands before a thatched hut holding a small pot, one hand raised in blessing."
         },
         {
           "text": "He had two wives, Kadru and Vinata.",
+          "text_hi": "उनकी दो पत्नियाँ थीं, कद्रू और विनता।",
+          "text_mr": "त्यांना दोन पत्नी होत्या, कद्रू आणि विनता.",
           "scene": "Beside the sage stand his two wives: Kadru in a bright orange striped sari with her hair in a long braid, and Vinata in a deep red sari with a red veil."
         },
         {
           "text": "They were sisters and they never stopped competing.",
+          "text_hi": "वे दोनों बहनें थीं और आपस में होड़ करना कभी नहीं छोड़ती थीं।",
+          "text_mr": "त्या दोघी बहिणी होत्या आणि त्यांची आपसातली चढाओढ कधीच थांबली नाही.",
           "scene": "The two sisters face each other in front of the hut, each trying to outdo the other."
         },
         {
           "text": "Kadru and Vinata both bore sons, a boon of the great sage.",
+          "text_hi": "महान ऋषि के वरदान से कद्रू और विनता, दोनों को पुत्र हुए।",
+          "text_mr": "महान ऋषींच्या वरदानाने कद्रू आणि विनता दोघींना पुत्र झाले.",
           "scene": "Kashyapa raises his hand over both sisters, granting each the boon of sons, while a small fire glows between them."
         },
         {
           "text": "Kadru bore a thousand snakes for her sons",
+          "text_hi": "कद्रू ने पुत्रों के रूप में एक हज़ार साँपों को जन्म दिया",
+          "text_mr": "कद्रूने पुत्र म्हणून एक हजार सापांना जन्म दिला",
           "scene": "Kadru holds out her hand, and a swarm of small green and red serpents spills across the ground around her."
         },
         {
           "text": "and Vinata laid two eggs",
+          "text_hi": "और विनता ने दो अंडे दिए",
+          "text_mr": "आणि विनताने दोन अंडी घातली",
           "scene": "Vinata sits with two large white eggs beside her, watching them hopefully."
         }
       ]
     },
     "screen3": {
       "title": "The Cracked Egg",
+      "title_hi": "फूटा हुआ अंडा",
+      "title_mr": "फुटलेले अंडे",
       "kind": "scene",
       "lines": [
         {
           "text": "Vinata saw Kadru’s children, all playing with each other, while her eggs lay unhatched for centuries.",
+          "text_hi": "विनता ने कद्रू के बच्चों को आपस में खेलते देखा, जबकि उसके अंडे सदियों से बिना फूटे पड़े थे।",
+          "text_mr": "विनताने कद्रूची मुले एकमेकांशी खेळताना पाहिली, तर तिची अंडी शतकानुशतके न उबता तशीच पडून होती.",
           "scene": "Vinata sits beside her two unhatched eggs, while Kadru's many young serpents play and wriggle together on the green hills nearby."
         },
         {
           "text": "Impatient and envious, she cracked an egg and out came her first son, Aruna.",
+          "text_hi": "अधीर और ईर्ष्यालु होकर उसने एक अंडा फोड़ दिया, और उसमें से उसका पहला पुत्र, अरुण, निकला।",
+          "text_mr": "अधीर आणि मत्सराने भरलेल्या विनताने एक अंडे फोडले, आणि त्यातून तिचा पहिला पुत्र, अरुण, बाहेर आला.",
           "scene": "Vinata, envious and impatient, cracks open one egg. Golden light and rays burst out as her first son appears."
         },
         {
           "text": "Aruna, his growth still unfinished, cursed Vinata for her impatience.",
+          "text_hi": "अरुण का शरीर अभी पूरा नहीं बना था, और उसने विनता को उसकी अधीरता के लिए शाप दिया।",
+          "text_mr": "ज्याची वाढ अजून पूर्ण झाली नव्हती, त्या अरुणाने विनताला तिच्या अधीरतेबद्दल शाप दिला.",
           "scene": "Aruna rises from the broken shell, a young man in yellow with a red crown, but only his upper body has formed. He frowns at his mother."
         },
         {
           "text": "He was born torso-up and cursed Vinata to a life of slavery under her sister.",
+          "text_hi": "वह केवल कमर से ऊपर तक बना था, और उसने विनता को शाप दिया कि वह अपनी बहन की दासी बनकर रहेगी।",
+          "text_mr": "तो फक्त कमरेपासून वरपर्यंतच घडला होता, आणि त्याने विनताला शाप दिला की तिला आपल्या बहिणीची दासी म्हणून जगावे लागेल.",
           "scene": "Aruna, born torso-up, points at Vinata and curses her, while the serpents coil on the hills behind."
         },
         {
           "text": "However, he promised his mother that his brother will be her savior and flew into the sky",
+          "text_hi": "फिर भी, उसने माँ को वचन दिया कि उसका भाई उसे मुक्ति दिलाएगा, और वह आकाश में उड़ गया",
+          "text_mr": "तरीही, त्याने आईला वचन दिले की त्याचा भाऊ तिची सुटका करेल, आणि तो आकाशात उडून गेला",
           "scene": "Aruna lifts into the bright sky, glowing like the dawn, as Vinata watches him go beside the last unbroken egg."
         }
       ]
     },
     "screen4": {
       "title": "The White Horse",
+      "title_hi": "सफ़ेद घोड़ा",
+      "title_mr": "पांढरा घोडा",
       "kind": "scene",
       "lines": [
         {
           "text": "Years passed and one evening, the sisters were walking along a shore when they saw a brilliant white horse.",
+          "text_hi": "बरसों बीत गए, और एक शाम दोनों बहनें समुद्र के किनारे टहल रही थीं, तभी उन्हें एक चमचमाता सफ़ेद घोड़ा दिखा।",
+          "text_mr": "वर्षे लोटली, आणि एका संध्याकाळी दोघी बहिणी समुद्रकिनारी फिरत असताना त्यांना एक तेजस्वी पांढरा घोडा दिसला.",
           "scene": "Evening on a sandy shore with rolling blue waves. Kadru and Vinata walk along the beach under a large patterned sun."
         },
         {
           "text": "It was Uchchaishravas, the king of the horses and its pure bright hide shone like the sun.",
+          "text_hi": "वह उच्चैःश्रवा था, घोड़ों का राजा, और उसकी उजली, निर्मल खाल सूरज की तरह चमक रही थी।",
+          "text_mr": "तो उच्चैःश्रवा होता, घोड्यांचा राजा, आणि त्याची शुभ्र, निर्मळ कांती सूर्यासारखी चमकत होती.",
           "scene": "A brilliant white horse with an ornate red and gold saddle cloth and a flowing patterned mane stands shining on the shore, its hide gleaming like the sun."
         },
         {
           "text": "Kadru smiled and asked Vinata “What colour do you think it’s tail is?”",
+          "text_hi": "कद्रू ने मुस्कुराकर विनता से पूछा, “तुम्हें क्या लगता है, इसकी पूँछ किस रंग की है?”",
+          "text_mr": "कद्रूने हसून विनताला विचारले, “तुला काय वाटतं, याची शेपटी कोणत्या रंगाची आहे?”",
           "scene": "Kadru, in her orange sari, smiles slyly and gestures toward the horse's tail as she speaks to Vinata."
         },
         {
           "text": "Vinata answered “White, of course”",
+          "text_hi": "विनता ने कहा, “सफ़ेद, और क्या”",
+          "text_mr": "विनता म्हणाली, “पांढरी, अर्थातच”",
           "scene": "Vinata, in her red sari and veil, answers calmly, sure that the tail is white."
         },
         {
           "text": "“No” said Kadru, it’s tail is black",
+          "text_hi": "“नहीं,” कद्रू बोली, “इसकी पूँछ काली है”",
+          "text_mr": "“नाही,” कद्रू म्हणाली, “याची शेपटी काळी आहे”",
           "scene": "Kadru shakes her head and insists that the tail is black, while the white horse stands between them."
         }
       ]
     },
     "screen5": {
       "title": "The Bet",
+      "title_hi": "शर्त",
+      "title_mr": "पैज",
       "kind": "scene",
       "lines": [
         {
           "text": "‘Let’s make a bet, whoever is wrong is the other’s slave’, Kadru said.",
+          "text_hi": "“चलो शर्त लगाते हैं, जो गलत निकलेगी वह दूसरी की दासी बनेगी,” कद्रू ने कहा।",
+          "text_mr": "“चल, पैज लावू या, जी चुकेल ती दुसरीची दासी होईल,” कद्रू म्हणाली.",
           "scene": "Night falls. A pale blue moon with a calm face hangs in the dark sky above dark hills, as Kadru stretches out her arm to make the bet."
         },
         {
           "text": "That night, Kadru gathered her sons and told them to find the horse and coil around its tail to make it appear black.",
+          "text_hi": "उस रात कद्रू ने अपने पुत्रों को इकट्ठा किया और कहा कि वे घोड़े को ढूँढ़कर उसकी पूँछ से लिपट जाएँ, ताकि वह काली दिखे।",
+          "text_mr": "त्या रात्री कद्रूने आपल्या पुत्रांना गोळा केले आणि सांगितले की त्या घोड्याला शोधा आणि त्याच्या शेपटीला विळखा घाला, म्हणजे ती काळी दिसेल.",
           "scene": "Kadru gathers her serpent sons in the moonlight, pointing toward the white horse, telling them to coil around its tail."
         },
         {
           "text": "Reluctantly, they agreed and then morning came.",
+          "text_hi": "न चाहते हुए भी वे मान गए, और फिर सुबह हो गई।",
+          "text_mr": "नाखुशीने का होईना, ते तयार झाले, आणि मग सकाळ झाली.",
           "scene": "The serpents slither toward the horse, and a ball of golden light rises over the hills and swells until morning floods the whole screen with yellow."
         }
       ]
     },
     "screen6": {
       "title": "The Black Tail",
+      "title_hi": "काली पूँछ",
+      "title_mr": "काळी शेपटी",
       "kind": "scene",
       "lines": [
         {
           "text": "The next morning, the sisters went to see the horse.",
+          "text_hi": "अगली सुबह दोनों बहनें घोड़े को देखने गईं।",
+          "text_mr": "दुसऱ्या दिवशी सकाळी दोघी बहिणी घोडा पाहायला गेल्या.",
           "scene": "Morning under a golden sun with yellow rays and soft grey clouds. Kadru and Vinata walk out over the brown hills to see the horse."
         },
         {
           "text": "Its tail was black, with Kadru’s sons coiled around it.",
+          "text_hi": "उसकी पूँछ काली थी, क्योंकि कद्रू के पुत्र उससे लिपटे हुए थे।",
+          "text_mr": "त्याची शेपटी काळी होती, कारण कद्रूचे पुत्र तिला विळखा घालून बसले होते.",
           "scene": "The white horse stands in the sunlight, and its tail is covered in dark coiled serpents, making it look black."
         },
         {
           "text": "Vinata had lost the bet, and so she became Kadru’s slave.",
+          "text_hi": "विनता शर्त हार गई, और इस तरह वह कद्रू की दासी बन गई।",
+          "text_mr": "विनता पैज हरली, आणि त्यामुळे ती कद्रूची दासी झाली.",
           "scene": "Vinata bows her head in defeat as Kadru triumphs: Vinata has lost the bet and becomes her sister's slave."
         }
       ]
     },
     "screen7": {
       "title": "The Blazing Bird",
+      "title_hi": "दहकता पक्षी",
+      "title_mr": "धगधगता पक्षी",
       "kind": "scene",
       "lines": [
         {
           "text": "Years passed, and at last the second egg hatched.",
+          "text_hi": "बरसों बीत गए, और आखिरकार दूसरा अंडा फूटा।",
+          "text_mr": "वर्षे लोटली, आणि अखेर दुसरे अंडे उबले.",
           "scene": "Years later, the second great egg rests on the ground under a sky of clouds, and cracks begin to spread across its shell."
         },
         {
           "text": "Out burst Garuda, blazing so brightly that the gods mistook him for fire itself.",
+          "text_hi": "उसमें से गरुड़ निकला, इतने तेज से दहकता हुआ कि देवताओं ने उसे साक्षात अग्नि समझ लिया।",
+          "text_mr": "त्यातून गरुड बाहेर आला, इतक्या तेजाने धगधगत की देवांना तो साक्षात अग्नीच वाटला.",
           "scene": "The egg splits open and Garuda bursts out, a mighty bird-man with a beak, a jewelled crown topped by a snake, and huge red and green wings, blazing with fiery light. Small gods watch from the clouds, mistaking him for fire."
         },
         {
           "text": "The gods begged him to dim his light, and Garuda gently obeyed.",
+          "text_hi": "देवताओं ने उससे अपना तेज कम करने की विनती की, और गरुड़ ने विनम्रता से बात मान ली।",
+          "text_mr": "देवांनी त्याला आपले तेज कमी करण्याची विनंती केली, आणि गरुडाने ती नम्रपणे मान्य केली.",
           "scene": "The gods plead with Garuda, and his fierce glow softens and dims as he gently obeys."
         }
       ]
     },
     "screen8": {
       "title": "The Scorching Sun",
+      "title_hi": "झुलसाता सूरज",
+      "title_mr": "रणरणता सूर्य",
       "kind": "scene",
       "lines": [
         {
           "text": "Garuda found his mother, now a slave to Kadru, and he had to serve Kadru too.",
+          "text_hi": "गरुड़ अपनी माँ के पास पहुँचा, जो अब कद्रू की दासी थी, और उसे भी कद्रू की सेवा करनी पड़ी।",
+          "text_mr": "गरुड आपल्या आईपाशी पोहोचला, जी आता कद्रूची दासी होती, आणि त्यालाही कद्रूची सेवा करावी लागली.",
           "scene": "Under a huge golden sun with turning rays, Garuda stands with his wings spread, while Vinata, now a slave, kneels below on the ground."
         },
         {
           "text": "Kadru ordered him to carry her sons, so he flew them high, close to the sun.",
+          "text_hi": "कद्रू ने उसे अपने पुत्रों को ढोने का आदेश दिया, तो वह उन्हें ऊँचे, सूरज के पास तक उड़ा ले गया।",
+          "text_mr": "कद्रूने त्याला आपल्या पुत्रांना वाहून नेण्याचा हुकूम दिला, म्हणून तो त्यांना उंच, सूर्याजवळ उडवून घेऊन गेला.",
           "scene": "Garuda flies high toward the blazing sun, Kadru's green and brown serpents riding on his wings."
         },
         {
           "text": "Scorched, the snakes named their price for Vinata’s freedom: the amrita, the nectar of immortality.",
+          "text_hi": "झुलसे हुए साँपों ने विनता की आज़ादी की कीमत बताई: अमृत, अमरता का रस।",
+          "text_mr": "होरपळलेल्या सापांनी विनताच्या मुक्ततेची किंमत सांगितली: अमृत, अमरत्व देणारा रस.",
           "scene": "The scorched serpents cling to Garuda's wings near the sun and name their price: the amrita, the nectar of immortality. Garuda then beats his wings and flies up out of sight into the clouds."
         }
       ]
     },
     "screen9": {
       "title": "The Ring of Fire",
+      "title_hi": "आग का घेरा",
+      "title_mr": "अग्नीचे कडे",
       "kind": "scene",
       "lines": [
         {
           "text": "Garuda flew up to the heavens, where the gods guarded the amrita.",
+          "text_hi": "गरुड़ उड़कर स्वर्ग पहुँचा, जहाँ देवता अमृत की रखवाली करते थे।",
+          "text_mr": "गरुड उडत स्वर्गात पोहोचला, जिथे देव अमृताचे रक्षण करत होते.",
           "scene": "The heavens at night: a dark sky full of twinkling stars above layers of white clouds. Garuda flies in, his wings spread wide."
         },
         {
           "text": "The gods raised their weapons, but one beat of his wings sent them tumbling down through the clouds.",
+          "text_hi": "देवताओं ने अपने अस्त्र उठाए, पर उसके पंखों की एक फड़फड़ाहट ने उन्हें बादलों के बीच से नीचे लुढ़का दिया।",
+          "text_mr": "देवांनी आपली शस्त्रे उगारली, पण त्याच्या पंखांच्या एका फडफडाटाने ते ढगांतून खाली कोसळले.",
           "scene": "Two gods raise their weapons against Garuda, but one beat of his wings sends lines of wind rushing out and the gods tumble down through the clouds."
         },
         {
           "text": "Around the amrita blazed a ring of fire, so Garuda drank whole rivers and poured them over it.",
+          "text_hi": "अमृत के चारों ओर आग का घेरा धधक रहा था, तो गरुड़ ने पूरी की पूरी नदियाँ पी लीं और उन्हें उस पर उड़ेल दिया।",
+          "text_mr": "अमृताभोवती अग्नीचे कडे धगधगत होते, म्हणून गरुडाने संपूर्ण नद्या पिऊन टाकल्या आणि त्या त्यावर ओतल्या.",
           "scene": "A golden pot of amrita sits inside a spinning ring of spikes and flames. Garuda pours a great stream of water from his beak over it, and the ring of fire shrinks and disappears."
         }
       ]
     },
     "screen10": {
       "title": "The Wheel of Blades",
+      "title_hi": "धारों का चक्र",
+      "title_mr": "पात्यांचे चक्र",
       "kind": "scene",
       "lines": [
         {
           "text": "Beyond the fire, a wheel of whirling blades spun around the amrita, and two great serpents stood guard.",
+          "text_hi": "आग के पार, अमृत के चारों ओर तेज़ धारों वाला एक चक्र घूम रहा था, और दो विशाल सर्प पहरा दे रहे थे।",
+          "text_mr": "अग्नीपलीकडे, अमृताभोवती धारदार पात्यांचे एक चक्र गरगर फिरत होते, आणि दोन महाकाय सर्प पहारा देत होते.",
           "scene": "Above the clouds under a starry sky, a grey wheel of sharp blades spins fast around the golden pot of amrita, guarded by two great serpents, one green and one red-brown."
         },
         {
           "text": "Garuda made himself tiny and slipped between the spinning spokes.",
+          "text_hi": "गरुड़ ने खुद को बहुत छोटा कर लिया और घूमती तीलियों के बीच से निकल गया।",
+          "text_mr": "गरुडाने स्वतःला अगदी लहान केले आणि फिरणाऱ्या आऱ्यांमधून सटकन आत शिरला.",
           "scene": "Garuda flies in from the left at full size, then shrinks to a tiny speck and darts between the spinning spokes of the wheel to reach the pot."
         },
         {
           "text": "He blinded the serpents with dust, seized the amrita and flew away.",
+          "text_hi": "उसने धूल उड़ाकर सर्पों को अंधा कर दिया, अमृत उठाया और उड़ गया।",
+          "text_mr": "त्याने धूळ उडवून सर्पांना आंधळे केले, अमृत उचलले आणि तो उडून गेला.",
           "scene": "Clouds of dust puff out from Garuda's wings and settle over the serpents' faces, blinding them. They rear back as tiny Garuda grabs the pot and flies off with it."
         }
       ]
     },
     "screen11": {
       "title": "Vishnu's Boon",
+      "title_hi": "विष्णु का वरदान",
+      "title_mr": "विष्णूंचे वरदान",
       "kind": "scene",
       "lines": [
         {
           "text": "As Garuda flew off with the amrita, Vishnu watched, amazed that he never took a single sip.",
+          "text_hi": "जब गरुड़ अमृत लेकर उड़ा, तो विष्णु देखते रहे, और चकित हुए कि उसने एक घूँट भी नहीं पिया।",
+          "text_mr": "गरुड अमृत घेऊन उडाला तेव्हा विष्णू पाहत होते, आणि त्याने एक घोटही घेतला नाही याचे त्यांना आश्चर्य वाटले.",
           "scene": "On a golden sky with pale yellow rays, Vishnu, blue-skinned and crowned, reclines on the coils of the many-headed serpent Shesha beside Lakshmi in a red sari. Garuda hovers nearby in an orange glow, holding the amrita."
         },
         {
           "text": "Pleased, Vishnu granted him immortality without the nectar, and a place on his banner.",
+          "text_hi": "प्रसन्न होकर विष्णु ने उसे अमृत के बिना ही अमरता का वरदान दिया, और अपने ध्वज पर स्थान भी।",
+          "text_mr": "प्रसन्न होऊन विष्णूंनी त्याला अमृताशिवायच अमरत्वाचे वरदान दिले, आणि आपल्या ध्वजावर स्थानही दिले.",
           "scene": "Vishnu raises his hand, and streams of pink light flow from his palm to Garuda, whose glow flares as he is granted immortality."
         },
         {
           "text": "Garuda bowed with folded hands and vowed to carry Vishnu forever, as his mount.",
+          "text_hi": "गरुड़ ने हाथ जोड़कर प्रणाम किया और वचन दिया कि वह सदा विष्णु का वाहन बनकर उन्हें ले जाएगा।",
+          "text_mr": "गरुडाने हात जोडून नमस्कार केला आणि वचन दिले की तो कायम विष्णूंचे वाहन बनून त्यांना वाहून नेईल.",
           "scene": "Garuda bows his head to Vishnu with folded hands, wings spread, vowing to carry him as his mount."
         }
       ]
     },
     "screen12": {
       "title": "Indra's Thunderbolt",
+      "title_hi": "इंद्र का वज्र",
+      "title_mr": "इंद्राचे वज्र",
       "kind": "scene",
       "lines": [
         {
           "text": "Indra, king of the gods, hurled his thunderbolt at Garuda to win back the amrita.",
+          "text_hi": "देवताओं के राजा इंद्र ने अमृत वापस पाने के लिए गरुड़ पर अपना वज्र चलाया।",
+          "text_mr": "देवांचा राजा इंद्र याने अमृत परत मिळवण्यासाठी गरुडावर आपले वज्र फेकले.",
           "scene": "Under dark storm clouds, Indra, crowned and holding a thunderbolt, rides his white elephant Airavata and hurls a jagged yellow bolt of lightning at Garuda, who stands in a red glow."
         },
         {
           "text": "It could not harm him, but Garuda let fall a single feather to honour Indra's weapon.",
+          "text_hi": "वज्र उसका कुछ नहीं बिगाड़ सका, फिर भी इंद्र के अस्त्र के सम्मान में गरुड़ ने अपना एक पंख गिरा दिया।",
+          "text_mr": "वज्र त्याचे काहीही बिघडवू शकले नाही, तरीही इंद्राच्या शस्त्राचा मान राखण्यासाठी गरुडाने आपले एक पीस खाली टाकले.",
           "scene": "The lightning cannot harm Garuda. A single red feather drifts from his wing and falls past his feet."
         },
         {
           "text": "Amazed, Indra asked for his friendship, and they made a pact: Garuda would deliver the amrita, and Indra would steal it back.",
+          "text_hi": "चकित होकर इंद्र ने उससे मित्रता माँगी, और दोनों ने एक समझौता किया: गरुड़ अमृत पहुँचाएगा, और इंद्र उसे चुपके से वापस ले जाएँगे।",
+          "text_mr": "थक्क झालेल्या इंद्राने त्याची मैत्री मागितली, आणि दोघांनी एक करार केला: गरुड अमृत पोहोचवेल, आणि इंद्र ते गुपचूप परत घेऊन जाईल.",
           "scene": "Indra rides closer on Airavata and Garuda bows his head in friendship, as the two agree to a pact."
         }
       ]
     },
     "screen13": {
       "title": "Vinata Freed",
+      "title_hi": "विनता की मुक्ति",
+      "title_mr": "विनताची मुक्तता",
       "kind": "scene",
       "lines": [
         {
           "text": "Garuda swooped down with the amrita and set it on a bed of sacred kusha grass before the serpents.",
+          "text_hi": "गरुड़ अमृत लेकर नीचे झपटा और उसे सर्पों के सामने पवित्र कुश घास के बिछौने पर रख दिया।",
+          "text_mr": "गरुड अमृत घेऊन झेपावत खाली आला आणि त्याने ते सर्पांसमोर पवित्र दर्भाच्या बिछान्यावर ठेवले.",
           "scene": "On a warm orange evening, Garuda swoops down holding the golden pot of amrita and sets it in a clump of tall green kusha grass. Two cobras, one red and one green, watch from the right, and Vinata waits bowed on the left with small serpents on her back."
         },
         {
           "text": "The bargain was kept, and Vinata was free at last.",
+          "text_hi": "सौदा पूरा हुआ, और आखिरकार विनता आज़ाद हो गई।",
+          "text_mr": "सौदा पूर्ण झाला, आणि अखेर विनता मुक्त झाली.",
           "scene": "Garuda flies over to his mother. The serpents on her back vanish and Vinata rises, standing free in her red and gold sari."
         },
         {
           "text": "But while the serpents went off to bathe, Indra swooped down on Airavata and carried the amrita back to the heavens.",
+          "text_hi": "पर जब सर्प स्नान करने गए, तभी इंद्र ऐरावत पर सवार होकर झपटे और अमृत वापस स्वर्ग ले गए।",
+          "text_mr": "पण सर्प स्नानाला गेले असताना, इंद्र ऐरावतावर बसून झेपावत आला आणि अमृत परत स्वर्गात घेऊन गेला.",
           "scene": "The two cobras slither away to bathe, and Indra dives down on his white elephant, whose trunk snatches the pot of amrita and carries it off into the sky."
         }
       ]
     },
     "screen14": {
       "title": "The Forked Tongues",
+      "title_hi": "चिरी हुई जीभें",
+      "title_mr": "दुभंगलेल्या जिभा",
       "kind": "scene",
       "lines": [
         {
           "text": "The serpents slithered back from the river to find the amrita gone.",
+          "text_hi": "सर्प नदी से रेंगते हुए लौटे, तो देखा कि अमृत गायब है।",
+          "text_mr": "सर्प नदीवरून सरपटत परत आले, तर अमृत गायब झाले होते.",
           "scene": "On an orange evening, two cobras, one green and one red, slither back to the bed of tall kusha grass, where only a few white drops of amrita are left on the blades."
         },
         {
           "text": "Desperate for a drop, they licked the kusha grass where the pot had stood.",
+          "text_hi": "एक बूँद के लिए तरसते हुए उन्होंने वह कुश घास चाटी, जहाँ कलश रखा था।",
+          "text_mr": "एका थेंबासाठी आसुसलेल्या सर्पांनी, जिथे कलश ठेवला होता तो दर्भ चाटला.",
           "scene": "The two cobras lean in over the grass and lick at the sharp blades, their tongues flicking, as the last drops disappear."
         },
         {
           "text": "Its sharp blades split their tongues in two, and ever since, serpents have had forked tongues.",
+          "text_hi": "घास की पैनी धार ने उनकी जीभें दो हिस्सों में चीर दीं, और तब से साँपों की जीभ दो हिस्सों में बँटी होती है।",
+          "text_mr": "दर्भाच्या धारदार पात्यांनी त्यांच्या जिभा दुभंगल्या, आणि तेव्हापासून सापांची जीभ दुभंगलेली असते.",
           "scene": "Close on the red cobra: it jerks back as the blades cut, and its tongue splits into a fork."
         }
       ]
     },
     "story3": {
       "title": "A Promise in the Sky",
+      "title_hi": "आकाश में एक वचन",
+      "title_mr": "आकाशातले वचन",
       "kind": "story",
       "lines": [
         {
-          "text": "Aruna rose into the sky and became the charioteer of Surya, the Sun, driving his blazing chariot across the heavens every day."
+          "text": "Aruna rose into the sky and became the charioteer of Surya, the Sun, driving his blazing chariot across the heavens every day.",
+          "text_hi": "अरुण आकाश में ऊपर उठा और सूर्य देव का सारथी बन गया; वह हर दिन उनका दहकता रथ आकाश के आर-पार चलाता है।",
+          "text_mr": "अरुण आकाशात झेपावला आणि सूर्यदेवाचा सारथी झाला; तो रोज त्यांचा धगधगता रथ आकाशभर चालवतो."
         },
         {
-          "text": "Vinata was left alone with her last egg. Remembering her son's warning, she waited patiently for it to hatch in its own time."
+          "text": "Vinata was left alone with her last egg. Remembering her son's warning, she waited patiently for it to hatch in its own time.",
+          "text_hi": "विनता अपने आखिरी अंडे के साथ अकेली रह गई। बेटे की चेतावनी याद रखकर उसने धीरज से प्रतीक्षा की कि वह अपने समय पर फूटे।",
+          "text_mr": "विनता आपल्या शेवटच्या अंड्यासोबत एकटी राहिली. मुलाचा इशारा लक्षात ठेवून, ते अंडे आपल्या वेळेवर उबेपर्यंत ती धीराने वाट पाहत राहिली."
         },
         {
-          "text": "Long before, the gods and demons had churned the great ocean of milk, searching for the amrita, the nectar of immortality."
+          "text": "Long before, the gods and demons had churned the great ocean of milk, searching for the amrita, the nectar of immortality.",
+          "text_hi": "बहुत पहले, देवताओं और असुरों ने अमरता के रस, अमृत, की खोज में विशाल क्षीरसागर का मंथन किया था।",
+          "text_mr": "खूप पूर्वी, देव आणि असुरांनी अमरत्वाचा रस, अमृत, मिळवण्यासाठी विशाल क्षीरसागराचे मंथन केले होते."
         },
         {
-          "text": "Many wonders rose out of that churning, and one of them was Uchchaishravas, a shining white horse fit for the king of the gods."
+          "text": "Many wonders rose out of that churning, and one of them was Uchchaishravas, a shining white horse fit for the king of the gods.",
+          "text_hi": "उस मंथन से कई अद्भुत चीज़ें निकलीं, और उनमें से एक था उच्चैःश्रवा, एक चमचमाता सफ़ेद घोड़ा, जो देवताओं के राजा के योग्य था।",
+          "text_mr": "त्या मंथनातून अनेक अद्भुत गोष्टी बाहेर आल्या, आणि त्यांपैकी एक होता उच्चैःश्रवा, देवांच्या राजाला शोभेल असा एक तेजस्वी पांढरा घोडा."
         }
       ]
     },
     "story11": {
       "title": "The King of the Gods",
+      "title_hi": "देवताओं के राजा",
+      "title_mr": "देवांचा राजा",
       "kind": "story",
       "lines": [
         {
-          "text": "Word spread quickly through the heavens: a great bird had broken past every guard and carried off the amrita."
+          "text": "Word spread quickly through the heavens: a great bird had broken past every guard and carried off the amrita.",
+          "text_hi": "स्वर्ग भर में तेज़ी से खबर फैल गई: एक विशाल पक्षी हर पहरेदार को पार करके अमृत उठा ले गया है।",
+          "text_mr": "स्वर्गभर ही बातमी वेगाने पसरली: एक महाकाय पक्षी प्रत्येक पहारेकऱ्याला मागे टाकून अमृत घेऊन गेला आहे."
         },
         {
-          "text": "Indra, king of the gods, was alarmed. If the serpents drank the nectar, they would become immortal, and no one could ever stop them."
+          "text": "Indra, king of the gods, was alarmed. If the serpents drank the nectar, they would become immortal, and no one could ever stop them.",
+          "text_hi": "देवताओं के राजा इंद्र घबरा गए। अगर सर्पों ने अमृत पी लिया, तो वे अमर हो जाएँगे, और फिर उन्हें कोई कभी नहीं रोक पाएगा।",
+          "text_mr": "देवांचा राजा इंद्र घाबरला. जर सर्पांनी अमृत प्यायले, तर ते अमर होतील, आणि मग त्यांना कोणीच कधी रोखू शकणार नाही."
         },
         {
-          "text": "So Indra mounted Airavata, his white elephant, and gave chase. In a storm of thunder and rain, he caught up with Garuda in the sky."
+          "text": "So Indra mounted Airavata, his white elephant, and gave chase. In a storm of thunder and rain, he caught up with Garuda in the sky.",
+          "text_hi": "तो इंद्र अपने सफ़ेद हाथी ऐरावत पर सवार होकर पीछा करने निकले। गरज और बारिश के तूफ़ान के बीच उन्होंने आकाश में गरुड़ को जा पकड़ा।",
+          "text_mr": "म्हणून इंद्र आपल्या पांढऱ्या हत्तीवर, ऐरावतावर, बसून पाठलाग करायला निघाला. विजांच्या कडकडाटात आणि मुसळधार पावसात त्याने आकाशात गरुडाला गाठले."
         }
       ]
     },
     "story12": {
       "title": "The Plan",
+      "title_hi": "योजना",
+      "title_mr": "योजना",
       "kind": "story",
       "lines": [
         {
-          "text": "Garuda told Indra why he had taken the amrita. He did not want it for himself; he needed it only to buy his mother's freedom."
+          "text": "Garuda told Indra why he had taken the amrita. He did not want it for himself; he needed it only to buy his mother's freedom.",
+          "text_hi": "गरुड़ ने इंद्र को बताया कि उसने अमृत क्यों लिया था। उसे यह अपने लिए नहीं चाहिए था; उसे इसकी ज़रूरत सिर्फ़ अपनी माँ की आज़ादी खरीदने के लिए थी।",
+          "text_mr": "गरुडाने इंद्राला सांगितले की त्याने अमृत का घेतले होते. त्याला ते स्वतःसाठी नको होते; फक्त आईची मुक्तता विकत घेण्यासाठी त्याला ते हवे होते."
         },
         {
-          "text": "So they agreed: Garuda would set the amrita before the serpents but would not let them drink it, and as soon as he turned away, Indra would take it back."
+          "text": "So they agreed: Garuda would set the amrita before the serpents but would not let them drink it, and as soon as he turned away, Indra would take it back.",
+          "text_hi": "तो दोनों में तय हुआ: गरुड़ अमृत सर्पों के सामने रखेगा पर उन्हें पीने नहीं देगा, और जैसे ही वह मुड़ेगा, इंद्र उसे वापस ले जाएँगे।",
+          "text_mr": "म्हणून त्यांचे ठरले: गरुड अमृत सर्पांसमोर ठेवेल पण त्यांना ते पिऊ देणार नाही, आणि तो पाठ फिरवताच इंद्र ते परत घेऊन जाईल."
         },
         {
-          "text": "Pleased with his honesty, Indra offered Garuda a boon. Remembering how the serpents had tricked his mother, Garuda asked that they become his food."
+          "text": "Pleased with his honesty, Indra offered Garuda a boon. Remembering how the serpents had tricked his mother, Garuda asked that they become his food.",
+          "text_hi": "उसकी ईमानदारी से प्रसन्न होकर इंद्र ने गरुड़ को एक वरदान देना चाहा। सर्पों ने उसकी माँ के साथ जो छल किया था, उसे याद करके गरुड़ ने माँगा कि सर्प उसका भोजन बनें।",
+          "text_mr": "त्याच्या प्रामाणिकपणावर प्रसन्न होऊन इंद्राने गरुडाला वर मागायला सांगितले. सर्पांनी आपल्या आईला कसे फसवले होते ते आठवून गरुडाने मागितले की सर्प त्याचे भक्ष्य व्हावेत."
         },
         {
-          "text": "Indra granted it, and from that day on, Garuda and the serpents have been enemies."
+          "text": "Indra granted it, and from that day on, Garuda and the serpents have been enemies.",
+          "text_hi": "इंद्र ने वरदान दे दिया, और उस दिन से गरुड़ और सर्प एक-दूसरे के शत्रु हैं।",
+          "text_mr": "इंद्राने तो वर दिला, आणि त्या दिवसापासून गरुड आणि सर्प एकमेकांचे शत्रू आहेत."
         }
       ]
     },
     "story14": {
       "title": "Ever Since",
+      "title_hi": "तब से",
+      "title_mr": "तेव्हापासून",
       "kind": "story",
       "lines": [
         {
-          "text": "The serpents never tasted the amrita. All they were left with was a forked tongue, a reminder of their trickery."
+          "text": "The serpents never tasted the amrita. All they were left with was a forked tongue, a reminder of their trickery.",
+          "text_hi": "सर्पों को अमृत कभी चखने को नहीं मिला। उनके पास बची तो बस चिरी हुई जीभ, उनके छल की याद।",
+          "text_mr": "सर्पांना अमृताची चव कधीच चाखायला मिळाली नाही. त्यांच्या वाट्याला आली ती फक्त दुभंगलेली जीभ, त्यांच्या कपटाची आठवण."
         },
         {
-          "text": "Vinata lived free at last, proud of the son who had kept Aruna's promise."
+          "text": "Vinata lived free at last, proud of the son who had kept Aruna's promise.",
+          "text_hi": "आखिरकार विनता आज़ाद होकर जी, उस बेटे पर गर्व करते हुए जिसने अरुण का वचन निभाया था।",
+          "text_mr": "अखेर विनता मुक्तपणे जगली; अरुणाचे वचन पूर्ण करणाऱ्या आपल्या मुलाचा तिला अभिमान होता."
         },
         {
-          "text": "Garuda flew on as Vishnu's mount, swift as the wind and bright as fire, and his image was raised on Vishnu's banner."
+          "text": "Garuda flew on as Vishnu's mount, swift as the wind and bright as fire, and his image was raised on Vishnu's banner.",
+          "text_hi": "गरुड़ विष्णु का वाहन बनकर उड़ता रहा, हवा-सा तेज़ और आग-सा उज्ज्वल, और उसकी छवि विष्णु के ध्वज पर फहराई गई।",
+          "text_mr": "गरुड विष्णूंचे वाहन बनून उडत राहिला, वाऱ्यासारखा वेगवान आणि अग्नीसारखा तेजस्वी, आणि त्याची प्रतिमा विष्णूंच्या ध्वजावर फडकली."
         },
         {
-          "text": "So whenever you see a snake flick its forked tongue, remember the story of Garuda and the amrita."
+          "text": "So whenever you see a snake flick its forked tongue, remember the story of Garuda and the amrita.",
+          "text_hi": "तो जब भी तुम किसी साँप को अपनी चिरी हुई जीभ लपलपाते देखो, गरुड़ और अमृत की कहानी याद करना।",
+          "text_mr": "म्हणून जेव्हा जेव्हा तुम्ही एखाद्या सापाला आपली दुभंगलेली जीभ लवलवताना पाहाल, तेव्हा गरुड आणि अमृताची गोष्ट आठवा."
         }
       ]
     }
@@ -355,70 +519,110 @@
     {
       "id": "kashyapa",
       "name": "Kashyapa",
+      "name_hi": "कश्यप",
+      "name_mr": "कश्यप",
       "about": "The great sage, husband of Kadru and Vinata, who granted each of his wives a boon of children.",
+      "about_hi": "महान ऋषि, कद्रू और विनता के पति, जिन्होंने अपनी दोनों पत्नियों को संतान का वरदान दिया।",
+      "about_mr": "महान ऋषी, कद्रू आणि विनता यांचे पती, ज्यांनी दोन्ही पत्नींना संततीचे वरदान दिले.",
       "image": "ui/chars/kashyapa.webp",
       "alt": "Kashyapa, an old sage with dark skin, a long grey beard and grey hair tied in a topknot, wearing a white shawl with blue diamond patterns, raising one hand and carrying a small brass pot."
     },
     {
       "id": "kadru",
       "name": "Kadru",
+      "name_hi": "कद्रू",
+      "name_mr": "कद्रू",
       "about": "Mother of a thousand serpents, who won a bet by trickery and made her sister Vinata her slave.",
+      "about_hi": "एक हज़ार सर्पों की माँ, जिसने छल से शर्त जीतकर अपनी बहन विनता को दासी बना लिया।",
+      "about_mr": "एक हजार सर्पांची आई, जिने कपटाने पैज जिंकून आपल्या बहिणीला, विनताला, दासी केले.",
       "image": "ui/chars/kadru.webp",
       "alt": "Kadru, a woman in an orange and yellow striped sari with a green patterned blouse, jewellery and a long black braid, holding both arms out."
     },
     {
       "id": "vinata",
       "name": "Vinata",
+      "name_hi": "विनता",
+      "name_mr": "विनता",
       "about": "Mother of Aruna and Garuda. Tricked into slavery, she was set free by her younger son.",
+      "about_hi": "अरुण और गरुड़ की माँ। छल से दासी बनाई गई, और उसके छोटे बेटे ने उसे मुक्त कराया।",
+      "about_mr": "अरुण आणि गरुडाची आई. कपटाने तिला दासी बनवले गेले, आणि तिच्या धाकट्या मुलाने तिची सुटका केली.",
       "image": "ui/chars/vinata.webp",
       "alt": "Vinata standing free, in a red and orange sari with a white blouse, a red veil over her hair and a large nose ring, one hand held out."
     },
     {
       "id": "aruna",
       "name": "Aruna",
+      "name_hi": "अरुण",
+      "name_mr": "अरुण",
       "about": "Vinata's first son, who hatched too early and unfinished, and became the charioteer of the Sun.",
+      "about_hi": "विनता का पहला पुत्र, जो समय से पहले अधूरा ही अंडे से निकला, और सूर्य का सारथी बना।",
+      "about_mr": "विनताचा पहिला पुत्र, जो वेळेआधीच अपूर्ण अवस्थेत अंड्यातून बाहेर आला, आणि सूर्याचा सारथी झाला.",
       "image": "ui/chars/aruna.webp",
       "alt": "Aruna, a young man in a yellow jacket with a red and gold crown and large earrings, one hand raised and holding a small pot. Only his upper body is shown."
     },
     {
       "id": "garuda",
       "name": "Garuda",
+      "name_hi": "गरुड़",
+      "name_mr": "गरुड",
       "about": "Vinata's second son, a blazing bird-man who won the amrita from the gods to free his mother.",
+      "about_hi": "विनता का दूसरा पुत्र, एक दहकता पक्षी-मानव, जिसने अपनी माँ को मुक्त कराने के लिए देवताओं से अमृत जीता।",
+      "about_mr": "विनताचा दुसरा पुत्र, एक धगधगता पक्षी-मानव, ज्याने आईच्या मुक्ततेसाठी देवांकडून अमृत जिंकून आणले.",
       "image": "ui/chars/garuda.webp",
       "alt": "Garuda, a dark-skinned man with a hooked golden beak, a jewelled crown with a green snake, hands folded, wearing striped orange trousers and a long cream sash, with great red feathered wings spread wide, edged in green."
     },
     {
       "id": "horse",
       "name": "Uchchaishravas",
+      "name_hi": "उच्चैःश्रवा",
+      "name_mr": "उच्चैःश्रवा",
       "about": "The shining white horse born from the churning of the ocean, whose tail began the bet.",
+      "about_hi": "समुद्र मंथन से निकला चमचमाता सफ़ेद घोड़ा, जिसकी पूँछ से शर्त शुरू हुई।",
+      "about_mr": "समुद्रमंथनातून निघालेला तेजस्वी पांढरा घोडा, ज्याच्या शेपटीवरून पैज सुरू झाली.",
       "image": "ui/chars/horse.webp",
       "alt": "Uchchaishravas, a white horse with a patterned black-and-white mane and tail and a red, blue and gold saddle cloth."
     },
     {
       "id": "surya",
       "name": "Surya",
+      "name_hi": "सूर्य",
+      "name_mr": "सूर्य",
       "about": "The Sun, whose blazing chariot Aruna drives across the sky each day.",
+      "about_hi": "सूर्य देव, जिनका दहकता रथ अरुण हर दिन आकाश में चलाता है।",
+      "about_mr": "सूर्यदेव, ज्यांचा धगधगता रथ अरुण रोज आकाशातून चालवतो.",
       "image": "ui/chars/surya.webp",
       "alt": "Surya, the Sun, a golden disc with a calm face with red lips, ringed by a circle of petal-shaped rays."
     },
     {
       "id": "nagas",
       "name": "The Nagas",
+      "name_hi": "नाग",
+      "name_mr": "नाग",
       "about": "Kadru's serpent sons, who demanded the amrita and were left with forked tongues.",
+      "about_hi": "कद्रू के सर्प पुत्र, जिन्होंने अमृत माँगा और जिनके हिस्से बस चिरी हुई जीभ आई।",
+      "about_mr": "कद्रूचे सर्प पुत्र, ज्यांनी अमृत मागितले आणि ज्यांच्या वाट्याला फक्त दुभंगलेली जीभ आली.",
       "image": "ui/chars/nagas.webp",
       "alt": "One of the Nagas, a dark red cobra rearing up with its hood spread, gold chevron patterns on its throat, yellow eyes and a thin tongue."
     },
     {
       "id": "vishnu",
       "name": "Vishnu",
+      "name_hi": "विष्णु",
+      "name_mr": "विष्णू",
       "about": "The preserver, resting on the serpent Shesha with Lakshmi, who made Garuda immortal and his mount.",
+      "about_hi": "पालनहार, जो लक्ष्मी के साथ शेषनाग पर विश्राम करते हैं, और जिन्होंने गरुड़ को अमर बनाकर अपना वाहन बनाया।",
+      "about_mr": "पालनकर्ता, जे लक्ष्मीसह शेषनागावर विश्राम करतात, आणि ज्यांनी गरुडाला अमर करून आपले वाहन बनवले.",
       "image": "ui/chars/vishnu.webp",
       "alt": "Vishnu, with blue skin, a tall golden crown and four arms holding a mace and a conch, reclining on the coils of the grey serpent Shesha beside Lakshmi in a red sari."
     },
     {
       "id": "indra",
       "name": "Indra",
+      "name_hi": "इंद्र",
+      "name_mr": "इंद्र",
       "about": "King of the gods, riding his white elephant Airavata, who struck Garuda with his thunderbolt and became his friend.",
+      "about_hi": "देवताओं के राजा, अपने सफ़ेद हाथी ऐरावत पर सवार, जिन्होंने गरुड़ पर वज्र चलाया और फिर उसके मित्र बन गए।",
+      "about_mr": "देवांचा राजा, आपल्या पांढऱ्या हत्तीवर, ऐरावतावर स्वार, ज्याने गरुडावर वज्र फेकले आणि नंतर तो त्याचा मित्र झाला.",
       "image": "ui/chars/indra.webp",
       "alt": "Indra, crowned in gold and holding a golden thunderbolt and trident, riding his white elephant Airavata, which wears a red and green patterned cloth."
     }
